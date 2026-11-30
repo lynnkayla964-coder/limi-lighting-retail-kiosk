@@ -1,0 +1,2 @@
+import test from'node:test';import assert from'node:assert/strict';import{adjustmentFromSpeech}from'../server/fit-adjustment.mjs';
+test('spoken adjustment has exact unit and direction even if the language adapter omitted them',()=>{assert.deepEqual(adjustmentFromSpeech('Lower it by 10 cm.'),{direction:'lower',amountCm:10});assert.equal(adjustmentFromSpeech('Raise it by 50 mm.').amountCm,5);assert.equal(adjustmentFromSpeech('Lower it by 0.1 metres.').amountCm,10);assert.equal(adjustmentFromSpeech('Raise it to the shortest permitted drop.').to,'minimum');});

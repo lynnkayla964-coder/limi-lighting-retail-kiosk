@@ -1,0 +1,3 @@
+import test from'node:test';import assert from'node:assert/strict';import{readFileSync}from'node:fs';
+test('page metadata uses the public adviser role',()=>{const html=readFileSync('index.html','utf8');assert(!/Kore/i.test(html));assert.match(html,/<title>TL Home · Your lighting adviser<\/title>/);});
+test('server introduction instruction and notices do not name the internal voice',()=>{const server=readFileSync('server/index.mjs','utf8');assert(!/Kore/i.test(server));assert.match(server,/Do not introduce yourself by a personal name/);const provider=readFileSync('server/providers/vertex.mjs','utf8');assert(!/message:[^\n]*Kore/.test(provider));assert.match(provider,/voiceName:'Kore'/);});

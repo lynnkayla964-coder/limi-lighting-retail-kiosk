@@ -1,0 +1,4 @@
+// A ceiling measurement in the discovery brief is data, not a request to replace
+// the product cards with the fit illustration.
+export function asksForFit(text=''){return /\b(?:will|would|does|can|could)\b.{0,60}\bfit\b|\b(?:will|would|does|can|could)\b.{0,35}\bwork\b.{0,35}\b(?:ceiling|height|space|room)\b|\b(?:show|check|illustrate|calculate|explain)\s+(?:me\s+)?(?:(?:the|its|this)\s+)?(?:fit(?:ting)?|(?:ceiling\s+)?height|(?:minimum\s+|maximum\s+|installed\s+)?drop|clearance)\b|\bhow (?:low|high|tall|far)\b|\bhow much (?:clearance|drop|headroom)\b|\bwhat(?:'s| is| about)\s+(?:(?:the|its)\s+)?(?:(?:minimum|maximum|installed|ceiling)\s+)?(?:height|drop|clearance)\b|\b(?:raise|lower|shorten|lengthen)\b|\b(?:too (?:low|tall|high)|enough (?:headroom|clearance))\b/i.test(text);}
+export function asksToAdjustFit(text=''){return /\b(?:raise|lower|shorten|lengthen|higher|lower|shortest|longest|minimum|maximum)\b/i.test(text);}

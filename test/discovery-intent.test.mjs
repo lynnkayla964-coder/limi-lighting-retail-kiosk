@@ -1,0 +1,2 @@
+import test from'node:test';import assert from'node:assert/strict';import{needsDiscoveryQuestion}from'../server/discovery-intent.mjs';
+test('vague room lighting starts with a question and budget is not a required field',()=>{assert(needsDiscoveryQuestion('Living room lights.'));assert(needsDiscoveryQuestion('Show me living room lighting.'));assert(!needsDiscoveryQuestion('Living room lights.',{use:'decorative'}));assert(!needsDiscoveryQuestion('Just show me living room lights.'));assert(!needsDiscoveryQuestion('Show me pendants.'));});

@@ -1,0 +1,7 @@
+import test from'node:test';import assert from'node:assert/strict';import{latestSpokenProduct}from'../server/product-focus.mjs';
+const products=[{id:'a',name:'Cala Chandelier'},{id:'b',name:'Mendez Chandelier'},{id:'c',name:'Neris Globe Cartwheel Pendant'}];
+test('focus follows all three spoken product names rather than staying on the first',()=>{assert.equal(latestSpokenProduct('The Cala is delicate.',products),'a');assert.equal(latestSpokenProduct('The Cala is delicate. Next, the Mendez has more presence.',products),'b');assert.equal(latestSpokenProduct('The Cala is delicate. Next, the Mendez has more presence. Finally, Neris.',products),'c');});
+test('a shared family name does not choose an arbitrary light',()=>{const p=[{id:'round',name:'Lucian Round Chandelier'},{id:'linear',name:'Lucian Linear Chandelier'}];assert.equal(latestSpokenProduct('Lucian',p),null);assert.equal(latestSpokenProduct('Lucian linear is more suitable above a long table.',p),'linear');});
+test('a partial product word cannot steal focus',()=>assert.equal(latestSpokenProduct('Calais is a place.',products),null));
+
+test('an article at the start of a catalogue name is never a product cue',()=>{const p=[{id:'riva',name:'The Riva Sofa'},{id:'other',name:'Another Sofa'}];assert.equal(latestSpokenProduct('The room has a bright window.',p),null);assert.equal(latestSpokenProduct('Riva has a low silhouette.',p),'riva');});

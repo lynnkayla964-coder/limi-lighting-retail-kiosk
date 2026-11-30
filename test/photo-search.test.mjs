@@ -1,0 +1,5 @@
+import test from'node:test';import assert from'node:assert/strict';import{photoConstraintPatch,photoBriefPatch}from'../server/photo-search.mjs';
+test('photo inference cannot replace a measured ceiling or invent a physical target',()=>{const patch=photoConstraintPatch({ceilingHeightCm:240,heightType:'estimated',requiredLumens:5000,maxWidthCm:80,finish:'Black',style:'modern'},{ceilingHeightCm:270,heightType:'measured',finish:'Brass'},'Find a visual match.');assert.deepEqual(patch,{style:'modern'});assert.deepEqual(photoBriefPatch({room:'living room',height:'2.4m',heightType:'estimated'}),{});});
+test('an explicit measurement in the accompanying text is still accepted',()=>assert.equal(photoConstraintPatch({ceilingHeightCm:240},{},'I measured the ceiling at 2.7 m.').ceilingHeightCm,270));
+
+test('room colours do not become a hard fixture-finish or placement requirement',()=>assert.deepEqual(photoConstraintPatch({finish:'black/monochrome',placement:'over table',style:'contemporary'},{},'Suggest lighting to complement this room.','room'),{style:'contemporary'}));

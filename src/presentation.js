@@ -1,0 +1,7 @@
+// Hold a screen update until its local images are ready; never reorder speech behind stale UI work.
+export class PresentationQueue{
+ constructor({prepare=async()=>{},deliver}){Object.assign(this,{prepare,deliver});this.epoch=0;this.pending=Promise.resolve();}
+ push(event){if(['interrupted','closed','error'].includes(event.type)){this.clear();this.deliver(event);return this.pending;}const epoch=this.epoch;this.pending=this.pending.then(async()=>{if(epoch!==this.epoch)return;await this.prepare(event);if(epoch===this.epoch)this.deliver(event);});return this.pending;}
+ clear(){this.epoch++;this.pending=Promise.resolve();}
+}
+export async function preloadScreenImages(event,catalogue={}){const urls=[];for(const product of event.type==='products'?event.products||[]:[])if(product.image)urls.push(product.image);for(const e of event.type==='ui-batch'?event.events||[]:[event])if(e.type==='ui'&&e.action==='product'){const p=catalogue[e.productId];urls.push(p?.variantImages?.[e.variantId||p?.firstVariantId]||'/catalogue/option-photo-unavailable.svg');}const unique=[...new Set(urls)].filter(url=>typeof url==='string'&&url.startsWith('/catalogue/'));if(!unique.length)return;let timer;try{await Promise.race([Promise.all(unique.map(url=>new Promise(resolve=>{const image=new Image();image.onload=image.onerror=resolve;image.src=url;if(image.complete)resolve();}))),new Promise(resolve=>timer=setTimeout(resolve,750))]);}finally{clearTimeout(timer);}}

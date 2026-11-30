@@ -1,0 +1,5 @@
+import test from'node:test';import assert from'node:assert/strict';import{resolveScreenReference}from'../server/screen-reference.mjs';
+const screen={adviser:{visible:[{id:'mendez',variantId:'brass'}]},displayed:()=>[{id:'mendez'}],screen:'picks'};
+test('open that light uses the sole real screen product over a stale model ID',()=>assert.deepEqual(resolveScreenReference({action:'product',productId:'wrong-id',variantId:'wrong-option'},'Open that light so I can see its details.',screen),{action:'product',productId:'mendez',variantId:'brass'}));
+test('an explicit ordinal uses screen position rather than a model-guessed ID',()=>assert.deepEqual(resolveScreenReference({action:'save',productId:'wrong-id'},'Save the second light.',screen),{action:'save',position:2}));
+test('a differently named product does not fall back to the sole current fitting',()=>assert.deepEqual(resolveScreenReference({action:'product',productId:'riva'},'Open the Riva Sofa.',screen),{action:'product',productId:'riva'}));

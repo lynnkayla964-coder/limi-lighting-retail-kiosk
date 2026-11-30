@@ -1,0 +1,2 @@
+// Conservative fallback for an explicit request to leave the current fitting.
+export function navigationIntent(text=''){const t=text.toLowerCase().replace(/[’]/g,"'").replace(/\s+/g,' ').trim();if(/\b(?:go|take me|return|back)\b.{0,25}\b(?:main|home)\b/.test(t)||/\b(?:i want|i would like|i'd like|i'm looking for|i am looking for|show me|let'?s try)\s+(?:a |some )?(?:different|another|other)\s+(?:light|fitting|one)s?\b/.test(t))return'home';return null;}

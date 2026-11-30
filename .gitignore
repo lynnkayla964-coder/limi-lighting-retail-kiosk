@@ -1,0 +1,21 @@
+node_modules/
+dist/
+.env*
+!.env.example
+work/
+.taste-skill/
+playwright-report/
+test-results/
+
+# Local audit captures, exports and credentials
+outputs/
+FRONTEND-AUDIT.md
+.DS_Store
+__pycache__/
+*.pyc
+*.log
+*credentials*.json
+*service-account*.json
+*.pem
+*.key
+*.p12
