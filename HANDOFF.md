@@ -1,5 +1,7 @@
 # Developer handoff
 
+For the LG showroom, see [the TV handoff](LG-TV.md) for the integration branch, preview and device workflow.
+
 ## Current status
 
 The pre-fix snapshot remains tagged `pre-audit-fixes-2026-11-30`. This branch contains the 1 December fixes and is ready for independent shopper-scenario review. The original Gemini Live 2.5 Kore model remains the default voice. No unsolicited budget questions.

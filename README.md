@@ -4,7 +4,7 @@ Work-in-progress customer-side showroom prototype. Voice starts with **Hey LIMI*
 
 **Round 7 full audit: 490/501 original customers clean (97.8%), 38/40 additional wording cases (95%), 2.69-second median, zero timeouts. Subsequent focused fixes and recorded-audio checks are documented in AUDIT-FLOW.md. 265 regression tests pass; physical kiosk acceptance remains separate.** See [HANDOFF.md](HANDOFF.md) and [KNOWN-ISSUES.md](KNOWN-ISSUES.md).
 
-The [LG TV pilot setup](LG-TV.md) covers the separate LIMI Lux mode.
+For LG development, start with the [LIMI Lighting TV handoff](LG-TV.md). It covers the remote, Companion, local preview and release workflow.
 
 ## Run locally
 
