@@ -4,6 +4,8 @@ Work-in-progress customer-side showroom prototype. Voice starts with **Hey LIMI*
 
 **This is the current baseline before the real-user audit fixes. It is not a production release.** See [HANDOFF.md](HANDOFF.md) and [KNOWN-ISSUES.md](KNOWN-ISSUES.md).
 
+The [LG TV pilot setup](LG-TV.md) covers the separate LIMI Lux mode.
+
 ## Run locally
 
 Requirements: Node.js 22+ (tested on 26), Python 3.12 recommended, Google Cloud CLI, and an approved Google Cloud project with Vertex AI access for the models below.

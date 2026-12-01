@@ -1,0 +1,36 @@
+# LIMI Lux on the LG TV
+
+This branch adds TV mode to the showroom prototype. It keeps the current
+catalogue and Gemini Live lighting adviser. The paired LIMI Lux iPhone app
+supplies text so the TV browser does not need a microphone or wake listener.
+Open LIMI Lux on the TV and select **Enable TV sound** once with the remote.
+After that, voice requests go to the lighting adviser and it speaks from the TV.
+Arrow keys move focus, OK selects, and Back closes the current shop panel or
+returns to LIMI Home.
+
+## Private pilot host
+
+Build on the approved kiosk host with `npm ci` and `npm run build`. Use Node
+22+ and the approved Vertex AI project, with Google authentication available
+to the server process. Start with `npm start` under the host's service manager.
+
+- Set `LIMI_TV_ORIGIN` to the pilot's private HTTPS origin. Set
+  `LIMI_TV_PROXY_KEY` to a private random value of at least 32 bytes.
+- Put the HTTPS proxy on the same host and restrict access to the pilot network.
+  Forward HTTP and WebSocket upgrades to the loopback service. Preserve the
+  configured HTTPS Host and browser Origin, and overwrite the request header
+  `X-Limi-TV-Proxy-Key` with the server-side value before forwarding. Keep this
+  value in the proxy's secrets. The kiosk process binds to loopback in this mode.
+- The phone also needs access to that private HTTPS origin if QR photo upload or
+  shortlist sharing will be used. Proxy the scoped QR page and API routes and
+  keep SSE unbuffered for photo upload notifications.
+- Give LIMI Home the resulting `https://…/?tv` URL as `LIMI_LUX_URL`.
+  The storefront can be framed by the TV's packaged Home app. Keep the TV
+  origin private and the Voice mode on Live for this pilot.
+
+Before installing on the LG, check that the private service loads the catalogue
+and can start a real Gemini Live session. On the TV verify remote focus, spoken
+recommendations and the resulting product view, Back to LIMI Home, and the
+phone microphone route after leaving the shop. Check QR uploads with synthetic
+images from the pilot network. Refer to [KNOWN-ISSUES.md](KNOWN-ISSUES.md) for
+the original kiosk's audit findings before considering a retail deployment.

@@ -506,3 +506,10 @@ main{position:relative}
 /* Long replies never push the adviser card down the screen: the card shows the opening lines only (the voice carries the rest). */
 .docked .message.model p,.docked .message.model.latest p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:7;overflow:hidden}
 .hero .message.model p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden}
+
+/* LG TV uses real focus instead of the desktop browser's :focus-visible. */
+.limi-tv :focus {
+  outline: 3px solid #587041;
+  outline-offset: 3px;
+}
+.limi-tv .fullscreen { display: none; }
