@@ -2,7 +2,7 @@
 
 Work-in-progress customer-side showroom prototype. Voice starts with **Hey LIMI**; the kiosk is voice-operated, with phone QR upload, catalogue recommendations, product/finish selection, shortlist and a height/clearance illustration.
 
-**Round 6: 483/501 raw clean (96.4%), 2.07-second median, no timeouts or internal markers. Budget-acknowledgement false positives require the review recorded in AUDIT-FLOW.md. Independent and physical kiosk acceptance remain separate; this is not a production release.** See [HANDOFF.md](HANDOFF.md) and [KNOWN-ISSUES.md](KNOWN-ISSUES.md).
+**Round 7 full audit: 490/501 original customers clean (97.8%), 38/40 additional wording cases (95%), 2.69-second median, zero timeouts. Subsequent focused fixes and recorded-audio checks are documented in AUDIT-FLOW.md. 265 regression tests pass; physical kiosk acceptance remains separate.** See [HANDOFF.md](HANDOFF.md) and [KNOWN-ISSUES.md](KNOWN-ISSUES.md).
 
 ## Run locally
 
@@ -25,10 +25,12 @@ Open http://localhost:5173/. Grant the kiosk microphone access. For hands-free a
 ## Voice and AI
 
 - **Default:** original Gemini Live `gemini-live-2.5-flash-native-audio`, internal voice `Kore`; public identity is only “your lighting adviser”.
-- Text/vision/brief extraction: Gemini `gemini-3.8-flash` through Vertex AI.
+- Text/vision reasoning: Gemini `gemini-3.8-flash` through Vertex AI. Free-form intent classification uses `gemini-3.1-flash-lite` with a bounded retry; exact navigation and known source-fact questions stay local. `LIMI_INTENT_MODEL` can configure that separate classifier; the default uses `MINIMAL` thinking, which must be supported by the chosen model.
 - Wake phrase: local Vosk English recogniser; standby microphone audio stays on the kiosk.
 - `LIMI_VOICE_MODE=grounded` is an experimental separated transcription/reasoning/TTS implementation. The user rejected its scripted feel. **Do not make it the default or replace the Live voice without agreement.**
 - No proactive budget question. Honour a volunteered limit; discuss price when shoppers ask for cheaper/affordability options.
+
+Classification is shared by chat and Native Live turns. New numeric/finish/room facts carry literal evidence from the current words; source-backed safety and suitability filters stay authoritative. Spoken GBP limits and ranges also use local number parsing. Phone sharing can use the displayed exact options when the shortlist is empty, without silently saving them.
 
 Google authentication uses the local `gcloud` account; set `GCLOUD_BIN` if needed. No credentials, tokens, service-account files or API keys are provided here.
 
@@ -47,7 +49,7 @@ npm test
 npm run build
 ```
 
-176 regression tests pass in this fix round. Synthetic happy-path checks do **not** establish real-shopper acceptance; the live user audit exposed the failures listed in KNOWN-ISSUES.md. Use synthetic/public inputs for early testing. Real customer data must remain within LIMI's approved infrastructure; the current cloud prototype is not the sovereign production deployment.
+265 regression tests pass in this fix round. Synthetic happy-path checks do **not** establish real-shopper acceptance; the live user audit exposed the failures listed in KNOWN-ISSUES.md. Use synthetic/public inputs for early testing. Real customer data must remain within LIMI's approved infrastructure; the current cloud prototype is not the sovereign production deployment.
 
 ## Code map
 

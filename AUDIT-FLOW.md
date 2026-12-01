@@ -1,3 +1,64 @@
+# ROUND 7 — full release audit and final follow-ups
+
+Pinned source `137dabc`: **490/501 original customers raw clean (97.8%)**, plus **38/40 additional wording customers (95%)**. Combined **528/541 (97.6%), 1,252 turns, median 2,690 ms, p90 7,953 ms, zero timeouts or internal markers**. The unchanged original fixture meets the Round 7 97% requirement and the additional set meets 90%. A, B, C, E, F, G, I, J, K, M, O, P and Q had no scenario failures. Evidence: `work/round7-release-full.json`; the run was not restarted or edited to improve its score.
+
+The 13 raw flags were one slow 12.2-second named-product reply, two incomplete option read-outs, one unnamed high-ceiling recommendation, six product introductions lacking useful detail, and three budget acknowledgements flagged by the broad checker. None of the three asked for a budget. After this full run, option-value verification, local best-choice intent routing and source-based drop/size introduction fallbacks corrected the functional omissions. Their focused recheck was **13/16 raw clean, 41 turns**; the three remaining flags were those same allowed acknowledgement patterns. All D/H/L/P functional follow-ups passed. Evidence: `work/round7-final-followups.json`.
+
+Further recorded-input testing exposed occasional unverified ceiling-fit assurances or repeated questions despite the model instructions. The final speech-validation layer now withholds that audio/caption, replaces it with a checked read-out using the same Native Live Kore model, and preserves validated audio order/highlight timing. A failed replacement is bounded and recoverable. Numeric/option facts are checked before held audio is released. Photo narration starts its own reply version; new photo picks clear stale fit/product references. Written replies use the same fit-claim check. Fault-injection tests verify that invalid audio never reaches the client and cannot create a retry loop.
+
+The current frontend is Claude’s evening visual pass, with Kayla’s explicit spacing changes preserved: centred attract masthead, clean product images, no best-seller heading, the attract reel retained, and the extra ambient collection shown only during actual speaking. Clean best sellers are used first, followed by verified clean newest shots. Exact recommendation/variant images are unchanged. Mic permission for localhost was restored in Chrome and standby recording was verified. The final nine-turn recorded-input check passed, with PCM audio verified on every reply and assertions against repeated questions and unverified ceiling-fit claims. It is separate from physical store acceptance.
+
+**265 regression tests pass.** Final validation: **9/9 recorded-audio turns passed**, with real PCM output on every turn (`work/round7-audio-verified.json`), and **7/7 focused live customers / 21 turns passed**, no markers or timeouts (`work/round7-guard-release.json`). The final safety layer additionally re-speaks repeated questions once before releasing audio; unverified fit assertions and invalid factual read-outs are withheld. Fault-injection tests verify bounded recovery. Ready for Claude audit. Earlier validation chronology is retained for review.
+
+---
+
+# ROUND 7 — backend fixes and voice-turn verification (1 December)
+
+The shared request interpreter now classifies free-form shopper meaning with evidence-bearing facts, while exact navigation/source-fact requests stay local. The classification model is a separate lightweight Vertex adapter; Native Live 2.5 Kore remains the speaking voice. Numeric GBP words/ranges use local number parsing. Room aliases cannot weaken the bathroom/IP requirement; an interpreted fixture finish takes precedence over an inferred palette answer. The source-backed variant/type/finish/price/safety filters still decide every card.
+
+Fixed: unsaved displayed choices can generate a phone shortlist; table-lamp family categories are corrected at enrichment; price ranges preserve both bounds; stacked exclusions persist; cheaper-of-these prices the existing set; low ceilings lead with the shortest verified drops rather than a price spread. Shortlist/picks/home acknowledgements use the actual action, and deferred reset events precede terminal `done` while retaining frontend audio-drain semantics. Headroom concerns use the confirmed fit intent; merely supplying height leaves cards visible.
+
+A recorded-PCM journey exposed overlapping Native replies, beyond the typed fixtures. The reply transport now fences obsolete provider events/tools and uses one confirmed reply stream. History does not duplicate user turns. Verbatim read-outs retain numeric values and fact kinds, with a bounded same-model retry. Transcript duplicate chunks and incomplete navigation acknowledgements are checked. Discovery still uses natural wording with only unasked, missing follow-up topics. No CSS/layout changes; main.jsx changes are phone-handoff state/prop logic only.
+
+Validation chronology (keep these separate):
+- Full run before the last corrections: **541 synthetic customers / 1,252 voice-socket turns, 510/541 raw clean, median 2,471 ms, zero timeouts/internal markers**. This includes the original unchanged 501 plus 40 separately defined paraphrase customers. The 40 scored 39/40; the remaining flag was a budget acknowledgement, not a budget question. Evidence: `work/round7-complete-live.json`.
+- Rechecked all changed critical groups, price/safety/ceiling/navigation flows and failures: **236/242 raw clean, 462 turns, median 2,167 ms, zero timeouts/markers**. Five flags were the previously allowed budget acknowledgements; Alba's dimensions turn genuinely repeated prior replies and was then fixed by reply-stream isolation. Evidence: `work/round7-final-recheck.json`.
+- Reply-stream follow-up: **26/27 raw clean across 65 turns**; Alba dimensions passed. The remaining failure exposed the finish-versus-palette precedence bug, now covered by a regression test and a final focused check. Do not label these partial runs a fresh full-501 pass.
+- **Nine recorded-audio turns passed after local Hey LIMI recognition:** living-room request, full brief, open first, explicit fit, save, different light/home, phone, staff, reset. The journey asserts no repeated question or unverified ceiling-fit claim on the brief. Evidence: `work/round7-isolated-pcm.json`. This is a recorded-input backend journey, separate from physical microphone/visual acceptance.
+- Browser desk-test mode verified eight brass cards with eight loaded exact variant images and a real QR for an unsaved displayed set. The normal user page stays voice-only. All **1,940 gallery files** passed local image-header checks: 381 public products, 187 lighting families; 623/647 lighting variants have verified option photos. The other 24 remain unavailable rather than borrowing another finish. Evidence: `work/round7-image-verification.json`.
+
+**265 regression tests pass.** Build passes. The last focused check passed **4/4 customers, 13 turns**, covering Alba facts, shortlist return, multiple constraints and brass-after-room-palette refinement (`work/round7-release-targeted.json`). Test audio, credentials, local runtime bundles and raw captures remain ignored. Use `AUDIT_EXTRA_FIXTURE=test/fixtures/intent-paraphrases.js AUDIT_GROUPS=R npm run audit:voice` for the separate paraphrase set; the original fixture is unchanged. The fresh full audit completed on the pinned source version; its result and subsequent focused follow-ups are recorded at the top.
+
+---
+
+# ROUND 6 — Claude's own re-run on the fixed build (1 Dec 17:31–18:03), 559 customers
+
+**The 501 you already had: 471 clean (94%).** Median 4.8 s, p90 7.7 s, 12 timeouts. Huge improvement (was 65%, 8.6 s).
+**58 NEW customers you had not seen (group R, same intents, different words): 20 clean (34%).**
+That gap is the finding: the fixes match the test's exact phrasings, not the customer's meaning. A real shopper never says the test sentence. Please fix by INTENT (let the model classify: wants-staff / wants-phone / wants-reset / finish / price cap / exclusion / wet-area / outdoor / ordinal), not by adding these new sentences to a phrase list — round 7 will use a third, different set of wordings.
+
+## Unseen phrasing that failed (R)
+T1. **Price words:** "less than 150 quid" → £185, £300 pendants. "nothing over a grand" → £1,150, £1,350 + reply "I do not have the ability to control lighting". "I've got about 300 pounds for…" → £390, £465 + reply "I cannot see the room, so I don't know what colours are there". "between 100 and 200 pounds" → £220, £300.
+T2. **Finish in a natural sentence:** "something in antique brass to hang over the dining table" → Paisley, Blaton [sand gold]. "Do any of your chandeliers come in gold?" → Monaco Crystal, Knox.
+T3. **Stacked exclusions:** "I hate gold" → no new list; "And no black either" → Monroe [Gold], Valencia [Gold] back on screen.
+T4. **Wet / outdoor by other words:** "I need an IP rated light" → "Which room?" + 10 un-rated. "Lights for my balcony", "covered veranda" → "suitable for a covered veranda" + un-rated Colorado, Lucian. (The 20 original G phrasings now pass 20/20.)
+T5. **Staff:** "Is there a real person I can talk to?" → offers, no ui:staff. "Could you fetch a colleague?" → "I've called a staff member" but NO ui:staff (says it did, did not). "Who do I pay?" → no ui:staff.
+T6. **Phone:** "Can you WhatsApp me these?", "Ping this to my phone", "Send me a link", "can I take the list?" → "Saved that option to your shortlist" (wrong action), no ui:phone.
+T7. **Reset / goodbye:** "Wipe it and start fresh", "Scrap that, new customer", "Let's go back to the very beginning" → says fresh/"main menu", no ui:reset. "Right, I'm off, ta" → "Do you need any help with anything else?". "Cheers, that's me done" → "do you have a style or finish in mind?".
+T8. **Ordinals:** "What about the one at the end?" → describes a light but does not open it; "Add that to my list" → not saved.
+T9. **Low ceiling in story form:** "cottage has really low beams, about 2 metres" → Noctis Crystal Pendant, Eira Pendant. "Flush ones, my ceiling is only 2.2 metres" (after a type switch) → no list.
+
+## Left in the original 501 (30)
+- 12 timeouts, 7 of them on "Show me the <full product name>" (opens the product, then never speaks): Saphera Chandelier – Round, Maddison Chandelier – Round, Saphera Wall Light – Medium, Arlo Pendant – Smoked Glass, Altair Pendant Light, Frazer Pendant – Gold, Jovi Table Lamp – Crystal. Also "most expensive light", "smart lights / Alexa".
+- O (corrections) 13/20 — still the weakest original group.
+- 14 × table lamps filed under category "Floor lamps" in catalogue.json (Kare, Ebony, Carina, Jovi, Elis, Clarity Table Lamp – Gold…). Data fix.
+- "floor lamps under 200 pounds" → "having trouble bringing those up". Brogan options: says "80cm chrome or a 60cm" instead of 2-ring / 3-ring. Orla "What are the dimensions?" → "has one listed option, at £80".
+
+## Acceptance for round 7
+Original 501 ≥ 97% AND a new unseen set ≥ 90%. Any reply that says an action happened ("I've called staff", "cleared", "sent") must carry the matching ui event.
+
+---
+
 # ROUND 6 — final local prototype and acceptance evidence
 
 **Full run, unchanged 501-customer fixture:** 501 customers / 1,192 real voice-socket turns, four concurrent sessions. **483/501 raw clean (96.4%); median 2,065 ms; p90 3,617 ms; zero timeouts, service errors, internal prompt markers or unrated bathroom/outdoor results.** Native read-only speech recovery was used 85 times. The full raw evidence is `work/round6-acceptance-live-results.json`.

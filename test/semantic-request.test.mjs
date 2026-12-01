@@ -108,6 +108,7 @@ test('typed turns can use isolated reply streams without duplicating their user 
 });
 test('duplicate transcript chunks with whitespace changes and clipped acknowledgements are handled',async()=>{
  assert.equal(appendTranscript('Here are your options.','  Here are your options.  '),'Here are your options.');const {wrongSpokenFact}=await import('../shared/spoken-values.mjs');assert(wrongSpokenFact('Here are your lighting options.','Here are'));assert(!wrongSpokenFact('Here are your lighting options.','Here are your lighting options.'));
+ assert.equal(appendTranscript('Some options. Do you prefer crystal','Do you prefer crystal or metal?'),'Some options. Do you prefer crystal or metal?');
 });
 test('an interpreted fixture finish takes priority over a room-palette fallback, while a bare palette answer stays a palette',async()=>{
  const b=brain();b.actions.constraints={room:'hallway',productType:'ceiling lights'};b.pendingQuestion='roomLook';b.askedQuestions.add('roomLook');let r=await b.turn(validateInterpretation({facts:{finish:'brass'},evidence:{finish:'Brass'},command:{action:'recommend'}},'Brass would suit it better',b.snapshot()));assert.equal(b.actions.constraints.finish,'brass');assert(!b.actions.constraints.colourScheme);assert(r.context.products.length);assert(r.context.products.every(p=>/brass/i.test(p.verifiedFinish)));
