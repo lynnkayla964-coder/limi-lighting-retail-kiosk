@@ -36,7 +36,8 @@ export function TvStorefront({
         {items.map(product => {
           const variantId = product.selectedVariantId;
           const pick = recommendation(product.id, variantId);
-          const shortlisted = isSaved(product.id, variantId);
+          const shortlisted = variantId ? isSaved(product.id, variantId)
+            : product.variants.some(variant => isSaved(product.id, variant.id));
           const key = selectionKey(product.id, variantId);
           const fromPrice = !product.selectedVariantId && product.variants.some(variant => variant.price !== product.price);
           return <article key={key} className={'tv-store-card product-card' + (spoken === key ? ' spoken' : '')}

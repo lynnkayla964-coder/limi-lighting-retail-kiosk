@@ -35,11 +35,11 @@ export function localRequest(text,context={}) {
  else if(facts.tableHeightCm&&!/show|find|recommend|change|lights/i.test(t))command={action:'recordMeasurement'};
  else if(navigationIntent(t)==='home')command={action:'home'};
  else if(/^(?:please )?(?:close|dismiss)\b/i.test(t))command={action:'close'};
- else if(/\b(?:show|open|see) (?:me )?(?:my |the )?shortlist\b/i.test(t))command={action:'shortlist'};
+ else if(/^(?:(?:can|could|would) you |please )?(?:(?:show|open|see|go (?:back )?to|view) (?:me )?)?(?:my |the )?shortlist(?: for me)?(?:,? please)?[.!?\s]*$/i.test(t))command={action:'shortlist'};
  else if(/\b(?:send|show).{0,25}\bphone\b/i.test(t))command={action:'phone'};
  else if(/\b(?:get|ask|call|speak to|member of).{0,25}\bstaff\b/i.test(t))command={action:'staff'};
  else if(/\b(?:share|upload|send|show).{0,25}\b(?:photo|picture)\b/i.test(t))command={action:'photo',mode:/room/i.test(t)?'room':'fitting'};
- else if(/^(?:please )?(?:save|unsave|remove)\b/i.test(t)){const positions=screenPositions(t);command={action:/unsave|remove/i.test(t)?'unsave':'save',...(positions.length>1?{positions:[...new Set(positions)]}:{})};}
+ else if(/^(?:(?:can|could|would) you |please )?(?:save|unsave|remove)\b|\b(?:add|put)\b.+\b(?:to|on|in) (?:my |the )?shortlist\b/i.test(t)){const positions=screenPositions(t);command={action:/unsave|remove/i.test(t)?'unsave':'save',...(positions.length>1?{positions:[...new Set(positions)]}:{})};}
  else if(asksToAdjustFit(t)&&context.fit)command={action:'adjustFit'};
  else if(/bang my head|hit my head|headroom/i.test(t))command={action:'fit'};
  else if(asksForFit(t))command={action:'fit'};

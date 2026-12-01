@@ -1,4 +1,5 @@
 const arrows = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]};
+const arrowKeys = {37:'ArrowLeft', 38:'ArrowUp', 39:'ArrowRight', 40:'ArrowDown'};
 const controls = 'button:not([disabled]), input:not([disabled]), select:not([disabled]), a[href], [tabindex="0"]';
 
 function focusable(root) {
@@ -14,7 +15,20 @@ function navigationRows(root, selector) {
     if (zone.hasAttribute('data-tv-grid')) {
       const columns = Number(zone.style.getPropertyValue('--tv-columns'));
       for (let i = 0; i < items.length; i += columns) rows.push(items.slice(i, i + columns));
-    } else if (items.length) rows.push(items);
+    } else {
+      let row = [];
+      let previousTop;
+      for (const item of items) {
+        const top = item.getBoundingClientRect().top;
+        if (row.length && Math.abs(top - previousTop) > 16) {
+          rows.push(row);
+          row = [];
+        }
+        row.push(item);
+        previousTop = top;
+      }
+      if (row.length) rows.push(row);
+    }
   }
   return rows;
 }
@@ -40,7 +54,12 @@ function rowTarget(rows, current, [x, y]) {
   if (rowIndex < 0) return rows[0]?.[0];
   const row = rows[rowIndex];
   const column = row.indexOf(current);
-  if (x) return row[column + x];
+  if (x) {
+    for (let index = column + x; index >= 0 && index < row.length; index += x) {
+      if (row[index].getAttribute('aria-disabled') !== 'true') return row[index];
+    }
+    return;
+  }
   const destination = rows[rowIndex + y];
   if (!destination) return;
   return current.matches('.tv-product') && destination[0].matches('.tv-product')
@@ -59,7 +78,7 @@ function spatialTarget(targets, current, [x, y]) {
     const dy = (rect.top + rect.bottom - from.top - from.bottom) / 2;
     const forward = dx * x + dy * y;
     const across = Math.abs(dx * y + dy * x);
-    if (forward <= 4 || (x && across > Math.max(from.height, rect.height) / 2)) continue;
+    if (forward <= 4 || target.getAttribute('aria-disabled') === 'true') continue;
     const distance = forward + across * 2.5;
     if (distance < nearest) { next = target; nearest = distance; }
   }
@@ -78,7 +97,7 @@ function moveFocus(target) {
 
 export function installTvRemote() {
   const move = event => {
-    const direction = arrows[event.key];
+    const direction = arrows[event.key] || arrows[arrowKeys[event.keyCode]];
     if (!direction || event.defaultPrevented || event.altKey || event.metaKey || event.ctrlKey) return;
     const [x, y] = direction;
     const current = document.activeElement;
@@ -88,24 +107,19 @@ export function installTvRemote() {
       event.preventDefault();
       event.stopPropagation();
       const rows = navigationRows(dialog, '[data-tv-dialog-row]');
-      const next = rows.length > 1 ? rowTarget(rows, current, direction) : spatialTarget(focusable(dialog), current, direction);
+      const targets = focusable(dialog);
+      const next = dialog.querySelector('.detail') || rows.length < 2 || !rows.some(row => row.includes(current))
+        ? spatialTarget(targets, current, direction)
+        : rowTarget(rows, current, direction);
       if (next) moveFocus(next);
       else if (y) dialog.scrollTop += y * 130;
       return;
     }
     const rows = navigationRows(document, '[data-tv-row], [data-tv-grid]');
     if (!rows.length) return;
-    const adviser = document.querySelector('.kore-panel');
-    let next;
-    if (adviser?.contains(current)) {
-      next = spatialTarget(focusable(adviser), current, direction);
-      if (!next && x < 0) next = rows.find(row => row[0].matches('.tv-product'))?.slice(-1)[0];
-    } else if (!rows.some(row => row.includes(current))) {
-      next = document.querySelector('.topbar .nav.active') || rows[0][0];
-    } else {
-      next = rowTarget(rows, current, direction);
-      if (!next && x > 0 && current.matches('.tv-product') && adviser) next = focusable(adviser)[0];
-    }
+    const next = rows.some(row => row.includes(current))
+      ? rowTarget(rows, current, direction)
+      : document.querySelector('.topbar .nav.active') || rows[0][0];
     event.preventDefault();
     if (next && next !== current) moveFocus(next);
   };

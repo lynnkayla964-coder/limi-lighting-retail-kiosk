@@ -3,8 +3,8 @@
 This branch adds TV mode to the showroom prototype. It keeps the current
 catalogue and Gemini Live lighting adviser. The paired LIMI Lux iPhone app
 supplies text so the TV browser does not need a microphone or wake listener.
-Open LIMI Lighting on the TV and select **Enable TV sound** once with the remote.
-After that, voice requests go to the lighting adviser and it speaks from the TV.
+Open LIMI Lighting on the TV, then speak into the paired LIMI Lux app. The
+lighting adviser plays its reply through the TV speakers.
 Arrow keys move between visible rows, OK selects, and Back returns to the
 selected light after closing its details. Browse two rows at a time and use
 **Next** or **Previous** for the rest of the collection. Open any light to

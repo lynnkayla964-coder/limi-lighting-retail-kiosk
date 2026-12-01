@@ -1,3 +1,4 @@
+import {selectionIsSaved} from '../shared/selection.mjs';
 import{missingSpokenValues}from'../shared/spoken-values.mjs';
 import{adviserRecords,languageInstruction}from'./adviser-language.mjs';
 import{localRequest}from'./request-intent.mjs';
@@ -48,7 +49,21 @@ export class VoiceSession {
  }
  finishTurn(){this.routeNavigation(this.input);if(this.input){this.history.push({role:'user',text:this.input});this.extractBrief();}if(this.output){this.brain?.noteSpokenQuestion(this.output);this.history.push({role:'model',text:this.output});}this.input='';this.output='';this.lastHighlightId=null;this.turnEnded=true;this.history=this.history.slice(-24);}
  extractBrief(){if(this.brain){this.brief=this.brain.brief;this.emit({type:'brief',brief:this.brief});return;}const version=this.lastUserText;const users=this.history.filter(m=>m.role==='user').slice(-12).map(m=>({...m}));this.queue=this.queue.then(async()=>{if(this.closed||!this.provider.generate)return;try{const result=await this.provider.generate({instruction:'Extract only explicit customer facts from USER messages. Return JSON {brief:{room,use,budget,height,heightType}} with changed fields only. Omit absent fields; null only for explicit retraction. use means activity, never a product category. Do not assume table height, ceiling height, clearance or budget. heightType measured only if explicitly measured, estimated for an estimate, known otherwise. Preserve units. Pounds/lb mean GBP. Confirmed brief: '+JSON.stringify(this.brief),messages:users});if(this.closed||version!==this.lastUserText)return;this.brief=mergeBrief(this.brief,result.brief);applyBriefConstraints(this.actions,result.brief);if(this.brain)this.brief=mergeBrief(this.brief,this.brain.brief);this.emit({type:'brief',brief:this.brief});}catch{if(!this.closed)this.emit({type:'brief-status',status:'unavailable'});}});}
- matchesScreen(events,snapshot){const ui=events.filter(e=>e.type==='ui'),last=ui.at(-1),products=events.find(e=>e.type==='products');if(last?.action==='product')return snapshot.panel==='product'&&snapshot.productId===last.productId&&(!last.variantId||snapshot.variantId===last.variantId);if(last?.action==='fit')return snapshot.panel==='fit'&&snapshot.fit?.productId===last.productId&&snapshot.fit?.dropCm===last.dropCm&&snapshot.fit?.placement===last.placement;if(['home','picks','browse','shortlist'].includes(last?.action)&&snapshot.screen!==last.action)return false;if(products&&(products.products.length?!snapshot.cards?.some(card=>products.products.some(r=>r.id===card.id&&(!r.variantId||r.variantId===card.variantId))):!!snapshot.cards?.length))return false;if(last?.action==='close'&&snapshot.panel)return false;return true;}
+ matchesScreen(events,snapshot){
+  const ui=events.filter(event=>event.type==='ui');
+  for(const event of ui){
+   if(event.action!=='save'&&event.action!=='unsave')continue;
+   if(!Array.isArray(snapshot.saved))return false;
+   const saved=selectionIsSaved(event.productId,event.variantId,snapshot.saved,snapshot.savedOptions);
+   if(saved!==(event.action==='save'))return false;
+  }
+  const last=ui.at(-1),products=events.find(event=>event.type==='products');
+  if(last?.action==='product')return snapshot.panel==='product'&&snapshot.productId===last.productId&&(!last.variantId||snapshot.variantId===last.variantId);
+  if(last?.action==='fit')return snapshot.panel==='fit'&&snapshot.fit?.productId===last.productId&&snapshot.fit?.dropCm===last.dropCm&&snapshot.fit?.placement===last.placement;
+  if(['home','picks','browse','shortlist'].includes(last?.action)&&snapshot.screen!==last.action)return false;
+  if(products&&(products.products.length?!snapshot.cards?.some(card=>products.products.some(r=>r.id===card.id&&(!r.variantId||r.variantId===card.variantId))):!!snapshot.cards?.length))return false;
+  return last?.action!=='close'||!snapshot.panel;
+ }
  handle(message){if(this.closed)return;
   if(message.type==='screen'&&this.screen){if(message.snapshot){this.screen.acknowledge(message.snapshot);const pending=this.pendingAcks.get(message.requestId);if(pending&&this.matchesScreen(pending.events,message.snapshot)){clearTimeout(pending.timer);clearTimeout(pending.refresh);this.pendingAcks.delete(message.requestId);pending.resolve({confirmed:true,screen:this.screen.snapshot()});this.emit({type:'screen-confirmed',requestId:message.requestId});}}else if(Array.isArray(message.visibleIds))this.screen.visibleIds=message.visibleIds.filter(key=>this.actions.products.some(p=>p.id===parseSelection(key).id)).slice(0,20);return;}
   if(message.type==='narrate'&&typeof message.text==='string'&&message.text.length<=4000){this.state('thinking');this.watchTurn();this.sendConfirmed('Read this adviser response aloud exactly: '+message.text);}
