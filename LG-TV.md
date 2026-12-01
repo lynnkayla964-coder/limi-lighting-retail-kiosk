@@ -25,6 +25,20 @@ Build on the approved kiosk host with `npm ci` and `npm run build`. Use Node
 22+ and the approved Vertex AI project, with Google authentication available
 to the server process. Start with `npm start` under the host's service manager.
 
+On a Linux Docker host, `deploy/compose.yaml` packages the build and keeps the
+kiosk running across host reboots. With the approved source release checked out,
+create `/etc/limi-lighting-kiosk/kiosk.env` (owner-only), plus a `vertex` directory
+beside it. Put the project, region, voice mode, unused local port and proxy key
+in the env file. If the host uses a workload credential file, mount it from the
+`vertex` directory and set `GOOGLE_APPLICATION_CREDENTIALS=/run/vertex/adc.json`
+in the env file. The container's unprivileged UID 1000 must be able to read the
+credential. Use a dedicated Vertex identity with access to the kiosk project.
+
+```sh
+RELEASE=$(git rev-parse HEAD) LIMI_TV_ORIGIN=https://kiosk.example \
+  docker compose -f deploy/compose.yaml up -d --build
+```
+
 - Set `LIMI_TV_ORIGIN` to the pilot's private HTTPS origin. Set
   `LIMI_TV_PROXY_KEY` to a private random value of at least 32 bytes.
 - Put the HTTPS proxy on the same host and restrict access to the pilot network.

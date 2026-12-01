@@ -1,0 +1,9 @@
+**
+!package.json
+!package-lock.json
+!index.html
+!public/**
+!scripts/**
+!server/**
+!shared/**
+!src/**
