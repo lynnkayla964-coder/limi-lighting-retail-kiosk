@@ -507,47 +507,184 @@ main{position:relative}
 .docked .message.model p,.docked .message.model.latest p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:7;overflow:hidden}
 .hero .message.model p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden}
 
-/* LG TV uses real focus instead of the desktop browser's :focus-visible. */
-.limi-tv :focus {
-  outline: 3px solid #587041;
-  outline-offset: 3px;
+/* The LG C1 uses Chromium 79. Use physical spacing and vh where modern
+   flex gaps, aspect ratios and dynamic viewport units are unavailable. */
+.limi-tv {
+  --tv-focus: #5f7051;
+  --tv-highlight: #e4e8dc;
 }
 .limi-tv .fullscreen { display: none; }
-
-/* The C1 uses Chromium 79, which predates dynamic viewport units. */
 .limi-tv .shell { height: calc(100vh - 4.6rem); }
-.limi-tv .storelabel { display: block !important; }
-.limi-tv-preview .docked main { padding: 0; }
-.limi-tv-preview .docked .browse-scroll { scroll-snap-type: none; }
-.limi-tv-preview .view-catalogue.docked .intro { display: flex; }
-.limi-tv-preview .view-catalogue .searchline {
+.limi-tv-preview .shell { grid-template-columns: minmax(0, 1fr); }
+.limi-tv .topbar { padding: 0 3rem; }
+.limi-tv .storelabel { display: block !important; margin-left: 1rem; }
+.limi-tv .topbar .reset { margin-left: .75rem; }
+.limi-tv .topbar svg { margin-right: .4rem; }
+.limi-tv .count { margin-left: .35rem; }
+.limi-tv .topbar button { border-radius: 2rem; border-left: 0; padding: 0 1rem; }
+.limi-tv .topbar .nav.active { background: var(--soft); }
+.limi-tv .docked main { padding: 0; }
+.limi-tv .docked .browse-scroll {
+  scroll-snap-type: none;
+  padding: 1rem 3rem 1.25rem;
+}
+.limi-tv .shell .intro { display: block; margin: 0 0 .65rem; }
+.limi-tv .intro h1 { font-size: 2.8rem; line-height: 1.05; }
+.limi-tv .tv-store-tools,
+.limi-tv .tv-store-categories,
+.limi-tv .tv-store-pages,
+.limi-tv .tv-page-actions {
   display: flex;
-  max-width: 34rem;
-  margin: 0 auto 1rem;
+  align-items: center;
+}
+.limi-tv .tv-store-tools { margin: 0 0 .45rem; }
+.limi-tv .tv-store-categories { flex-wrap: wrap; margin-bottom: .7rem; }
+.limi-tv .tv-tool,
+.limi-tv .tv-store-categories .chip {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 2.25rem;
+  margin: .18rem .5rem .18rem 0;
+  padding: .28rem .8rem;
+  border: 1px solid var(--line);
+  border-radius: 2rem;
+  font-size: .9rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.limi-tv .tv-tool svg:first-child { margin-right: .35rem; }
+.limi-tv .tv-tool svg:last-child { margin-left: .3rem; }
+.limi-tv .tv-tool[aria-disabled="true"] { color: var(--muted); opacity: .5; cursor: default; }
+.limi-tv .tv-tool[aria-disabled="true"]:focus { opacity: 1; }
+.limi-tv .tv-store-categories .chip[aria-pressed="true"] { background: var(--olive); color: #fff; }
+.limi-tv .tv-tool.selected { background: var(--soft); }
+.limi-tv .tv-store-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--tv-columns), minmax(0, 1fr));
+  grid-gap: .9rem 1rem;
+}
+.limi-tv .tv-store-card.product-card {
+  width: auto;
+  max-width: none;
+  animation: none;
+  scroll-snap-align: none;
+}
+.limi-tv .tv-product {
+  display: block;
+  width: 100%;
+  padding: 0;
+  text-align: left;
+  border-radius: .7rem;
+}
+.limi-tv .tv-product-media {
+  display: block;
+  position: relative;
+  height: min(21vh, 14vw);
+  border-radius: .65rem;
+  overflow: hidden;
+  background: #f1eee7;
+  transition: box-shadow .14s ease-out, background-color .14s ease-out;
+}
+.limi-tv .tv-product-media img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
+.limi-tv .tv-saved {
+  position: absolute;
+  top: .55rem;
+  right: .55rem;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--olive);
+}
+.limi-tv .tv-saved svg { width: .9rem; height: .9rem; }
+.limi-tv .tv-product-name {
+  display: block;
+  font-family: Cormorant, Georgia, serif;
+  font-size: 1.27rem;
+  font-weight: 600;
+  line-height: 1.1;
+  margin: .4rem 0 .15rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.limi-tv .tv-product-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  color: var(--muted);
+  font-size: .79rem;
+}
+.limi-tv .tv-product-meta span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-right: .4rem; }
+.limi-tv .tv-product-meta strong { flex: none; color: var(--ink); }
+.limi-tv .tv-store-pages {
+  min-height: 3rem;
+  justify-content: space-between;
+  margin-top: .35rem;
+  color: var(--muted);
+  font-size: .85rem;
+}
+.limi-tv .tv-store-pages .tv-tool { margin-right: 0; margin-left: .5rem; }
+.limi-tv .tv-store-empty { padding-top: 2rem; }
+.limi-tv .tv-store-empty .primary { margin: .8rem auto 0; }
+.limi-tv button:focus,
+.limi-tv input:focus {
+  outline: 0;
+  background-color: var(--tv-highlight);
+  box-shadow: 0 0 0 2px var(--tv-focus);
+  color: var(--ink);
+}
+.limi-tv .topbar .nav.active:focus,
+.limi-tv .tv-store-categories .chip[aria-pressed="true"]:focus,
+.limi-tv .chip.selected:focus,
+.limi-tv .primary:focus {
+  background-color: var(--olive);
+  box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--tv-focus);
+  color: #fff;
+}
+.limi-tv .tv-product:focus {
+  background: transparent;
+  box-shadow: none;
+}
+.limi-tv .tv-product:focus .tv-product-media {
+  background-color: #fbfaf5;
+  box-shadow: 0 0 0 3px var(--tv-focus), 0 5px 16px #29362445;
+}
+.limi-tv .tv-product:focus .tv-product-name { color: var(--tv-focus); }
+.limi-tv .tv-store-card.spoken .tv-product-media { box-shadow: 0 0 0 3px #ad914e; }
+.limi-tv .modal { border-radius: 1rem; max-height: 88vh; animation: none; }
+.limi-tv .backdrop { top: 0; right: 0; bottom: 0; left: 0; backdrop-filter: none; animation: none; }
+.limi-tv .modal-heading { margin-bottom: .8rem; }
+.limi-tv .detail-image { height: min(43vh, 23rem); }
+.limi-tv .detail .primary { margin-top: 1rem; }
+.limi-tv .modal .field button { margin: .16rem .36rem .16rem 0; }
+.limi-tv .modal .thumbnails button { margin: .25rem .36rem .25rem 0; }
+.limi-tv .tv-search-form input {
+  display: block;
+  width: 100%;
+  min-height: 3rem;
+  padding: .45rem .75rem;
+  margin: .35rem 0 1rem;
+  border: 1px solid var(--line);
+  border-radius: .45rem;
+  color: var(--ink);
+}
+.limi-tv .tv-search-form label { color: var(--muted); }
+@media (prefers-reduced-motion: reduce) {
+  .limi-tv .tv-product-media { transition: none; }
 }
 
-@supports not (aspect-ratio: 1 / 1) {
-  .limi-tv .product-photo::before {
-    content: '';
-    display: block;
-    padding-top: 80%;
-  }
+.limi-tv .modal::-webkit-scrollbar { width: .36rem; }
+.limi-tv .modal::-webkit-scrollbar-thumb { background: #a2a894; border-radius: .25rem; }
+.limi-tv .modal .primary svg,
+.limi-tv .modal .secondary svg { margin-right: .45rem; }
 
-  .limi-tv .view-saved .product-photo::before,
-  .limi-tv .view-recommended .product-photo::before {
-    padding-top: 66.67%;
-  }
-
-  .limi-tv .open-product {
-    position: absolute;
-    top: 0;
-    left: 0;
-  }
-
-  .limi-tv .detail-image { height: 23rem; }
-  .limi-tv .storelabel { margin-left: 1rem; }
-  .limi-tv .nav svg,
-  .limi-tv .reset svg,
-  .limi-tv .filter svg { margin-right: .45rem; }
-  .limi-tv .count { margin-left: .45rem; }
-}
+.limi-tv:not(.limi-tv-preview) .docked main { padding-right: calc(var(--dock) + 1.6rem); }
+.limi-tv .fitview { top: 0; right: calc(var(--dock) + 1.6rem); bottom: 0; left: 0; padding-bottom: 1rem; animation: none; }
+.limi-tv .tv-fit-close { position: absolute; top: 1rem; right: 1rem; }
+.limi-tv .fit-caption small { color: var(--muted); }
+.limi-tv .finish { justify-content: flex-start; margin: .75rem 0 0; }
+.limi-tv .finish button + button { margin-left: .5rem; }

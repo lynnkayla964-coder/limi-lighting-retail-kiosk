@@ -5,8 +5,11 @@ catalogue and Gemini Live lighting adviser. The paired LIMI Lux iPhone app
 supplies text so the TV browser does not need a microphone or wake listener.
 Open LIMI Lighting on the TV and select **Enable TV sound** once with the remote.
 After that, voice requests go to the lighting adviser and it speaks from the TV.
-Arrow keys move focus, OK selects, and Back closes the current shop panel or
-returns to LIMI Home.
+Arrow keys move between visible rows, OK selects, and Back returns to the
+selected light after closing its details. Browse two rows at a time and use
+**Next** or **Previous** for the rest of the collection. Open any light to
+choose an option, compare its photos or save it to **Your shortlist**. Back
+from the catalogue returns to LIMI Home.
 
 ## Bundled catalogue preview
 
