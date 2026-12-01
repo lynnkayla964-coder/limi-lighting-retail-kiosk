@@ -20,7 +20,7 @@ export class ScreenActions{
  snapshot(){return{screen:this.actual?.screen||this.screen,panel:this.actual?.panel||(this.openProductId?'product':null),productId:this.actual?.productId||this.openProductId,variantId:this.actual?.variantId||this.openVariantId,displayed:this.displayed().map((p,i)=>({position:i+1,id:p.id,variantId:p.variantId||p.selectedVariantId,name:p.name,variant:p.variantTitle})),saved:[...this.saved]};}
  restore(context={}){this.actual=null;if(Array.isArray(context.saved))this.saved=new Set(context.saved.filter(key=>{const r=parseSelection(key);return!!this.record(r.id,r.variantId)}));if(['home','browse','shortlist','picks'].includes(context.screen))this.screen=context.screen;if(context.category)this.category=categoryName(context.category)||'All lighting';this.savedOptions=new Map(Object.entries(context.savedOptions||{}).filter(([key,v])=>{const p=parseSelection(key);return this.adviser.products.find(x=>x.id===p.id)?.variants?.some(x=>x.id===v)}));this.picks=[...this.adviser.visible];if(context.productId){this.openProductId=context.productId;this.openVariantId=context.variantId||null;}}
  control(args={}){
-  const{action,mode,direction}=args;if(!screenActions.includes(action))return{error:'Unsupported screen action.'};
+  const{action,mode,direction}=args;if(!screenActions.includes(action))return{error:'Unsupported screen action.'};if(action==='picks'&&!this.picks.length&&!this.adviser.visible.length)return{clarification:'There are no previous lighting recommendations in this session.'};
   const displayed=args.scope==='shortlist'?selectedProducts(this.adviser.products,[...this.saved],Object.fromEntries(this.savedOptions)):this.displayed();let id=args.productId,variantId=args.variantId;
   if(Number.isInteger(args.position)){const item=displayed[args.position-1];if(!item)return{clarification:'That position is not on the current screen. Please choose one of the displayed options.'};id=item.id;variantId=item.variantId||item.selectedVariantId;}
   if(!id&&displayed.length===1){id=displayed[0].id;variantId=variantId||displayed[0].variantId||displayed[0].selectedVariantId;}
@@ -38,9 +38,9 @@ export class ScreenActions{
   if(action==='unsave'){this.saved.delete(selectionKey(id,variantId));this.saved.delete(id);}
   if(action==='browse'){const category=categoryName(args.category);if(!category)return{clarification:'Which catalogue category would you like to browse?'};this.screen='browse';this.category=category;this.visibleIds=null;event.category=category;}
   if(action==='shortlist'){this.screen='shortlist';this.visibleIds=null;}
-  if(action==='picks'){if(!this.picks.length&&!this.adviser.visible.length)return{clarification:'There are no saved recommendations to return to yet.'};this.screen='picks';this.visibleIds=null;}
+  if(action==='picks'){if(!this.picks.length)this.picks=[...this.adviser.visible];this.adviser.visible=[...this.picks];this.screen='picks';this.visibleIds=null;}
   if(action==='home'){this.visibleIds=null;this.screen='home';}
-  if(action==='phone'&&!this.saved.size)return{clarification:'Your shortlist is empty. Which light would you like to save first?'};
+  if(action==='phone'){event.items=this.saved.size?[...this.saved]:displayed.filter(p=>p.variantId||p.selectedVariantId).slice(0,20).map(p=>selectionKey(p.id,p.variantId||p.selectedVariantId));if(!event.items.length)return{clarification:'There are no lights to share yet. Which type would you like to see?'};}
   if(['photo','phone','staff'].includes(action)){this.openProductId=null;this.openVariantId=null;}
   if(action==='photo'){if(mode&&!['room','fitting'].includes(mode))return{error:'Unknown photo mode.'};if(mode)event.mode=mode;}
   if(action==='reset'){this.visibleIds=null;this.actual=null;this.openProductId=null;this.openVariantId=null;this.saved.clear();this.savedOptions.clear();this.adviser.visible=[];this.adviser.constraints={};this.adviser.seen?.clear();this.adviser.selected?.clear();this.picks=[];this.screen='home';this.lastDiscussed=null;}

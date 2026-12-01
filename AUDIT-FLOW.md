@@ -1,3 +1,134 @@
+# DEMO 2 — 1 Dec 20:29–20:34, Kayla live by voice, read off the on-screen transcript (HEARD / SAID / SCREEN)
+
+Server/brain (Codex), worst first:
+D1. **Canned dead-end repeated 5 times + screen wiped each time:** "I do not have verified brass options meeting these requirements. Would you like another finish?" — said in reply to (a) "chandelier brass gold flush to the ceiling", (b) "Can you show me anything else that's similar to this?" (Large Velisse open), (c) "What do you mean… you showed me so many other lights that were very similar", (d) "the Velisse is similar to the Amariella and Lucian…why did you say nothing else similar?", (e) "More do 9". Each time the 8 brass chandeliers on screen were replaced by the empty "No lights found" page. "Similar to this" must return same type + finish + style near the open light, never an empty screen. Never wipe a list unless there is a new one.
+D2. **Says one thing, shows another.** "I've put three on screen" → 8 shown. "We're showing some large and extra-large chandeliers designed for high ceilings" → SCREEN re-sent the same 8 SMALL brass chandeliers (Crown Small, Amariella Small, Velisse Small…). "We've brought up some large multi-pendant options, including the Lucian Linear and Velisse Hanging" → SCREEN showed 4 single pendants (Eira, Lucian Single, Fred, Orla). The spoken sentence must be generated FROM the products actually sent.
+D3. **Cuts the customer off.** SYSTEM "interrupted" 14 times in 5 minutes; HEARD "Can you let me finish first, I'm ask". End-of-speech is too eager; wait for a real pause (~1.2 s) before answering, and do not answer half sentences.
+D4. **5 m hallway / "very very large"** → small brass chandeliers, then single pendants. Size and ceiling height ignored again.
+D5. **"24-pendant light"** → 4 single pendants. Catalogue has Crystallite 24 Pendant (nickel + gold), 24 Pendant Crystal Spiral, Lennox 20, Rainfall 19, Mona 12.
+D6. **"flush to the ceiling" brass/gold chandelier** → first "none", then hanging chandeliers. Flush constraint dropped (Velisse Flushed Chandelier brass exists).
+D7. **Ignores what was just said, asks a form question:** "but that's not true, show me those brass options" → "What do you mainly use the room for?"; "These are not multi-pendants" → "modern, traditional or statement?"; "show me something for my hallway, 5 m high" → "…you like to change about the light?".
+D8. **Opened staff handoff nobody asked for** (HEARD "That's when you can go right in." → ui close + staff).
+D9. **"Nope, that's not it either"** → "we are back to the main options" + empty screen.
+D10. **Speech recognition on shop words:** ceiling→"sealing/seating", Amariella→"umbrella/amarella", Velisse→"will you see/veloci", Lucian→"Lucy", pendants→"pin answers", stairs→"stakeholders", colour→"culture", Crystallite→"Crystal Lake/Crystalle". Add product names + lighting vocabulary as speech hints, and resolve near-miss names against the cards on screen.
+D11. Robotic wording: "verified brass options meeting these requirements", "show the staff handoff", "we are back to the main options".
+D12. Living-room first list included Emery Pendant – Red & White £60 next to £450–750 fittings.
+
+Worked: "show me the large size" switched Velisse to Large, £1,005, right photo; Velisse opened from a mis-heard name; min drop spoken (35 / 45 cm).
+
+## DEMO 2 — what it SHOULD have shown (all in catalogue.json, found by a quick name/variant search)
+| Kayla asked | Kiosk did | In the catalogue |
+|---|---|---|
+| brass/gold chandelier, flush to the ceiling | "none", then hanging chandeliers | Velisse Flushed Chandelier, Lana Ceiling Light, Wisp Flush, Fred Ceiling Light Small/Medium, Eira 3-Light Semi Flush, Vortex Double Loop Flush, Venus |
+| similar to the Velisse Hanging (brass) | "no verified brass options" + wiped screen, 3 times | Amariella, Lucian Round, Lucian Linear, Velisse Linear, Crown, Cala, Mendez |
+| very, very large for a 5 m hallway | small sizes of 8 brass chandeliers, then 4 single pendants | Orland Grand, Indianna Grand, Sydney Grand, Veladore Large 5 Tier, Odessa, Valencia, Rainfall Grand Spiral, Velisse GRAND size |
+| a 24-pendant light | 4 single pendants | Crystallite Nickel 24 Pendant, Nebula 21-Pendant Spiral, Florance 12-Pendant, Noah 12 Pendant, Crystallite 12 Pendant, Lennox Spiral |
+
+## What Kayla is asking for (her words: "it has no thinking, it doesn't think of what's good and what's bad")
+The adviser must JUDGE, like a salesperson: know which lights suit a 5 m hallway vs a 2.4 m lounge, what "similar" means (same family look: finish + material + silhouette), what "large" means (use the size variants and dimensions), and say why a pick is good. Retrieval should hand the model the candidate records (with sizes, drops, finishes, descriptions) and let it choose and explain; the reply text must be generated from the list actually sent.
+
+## Front-end fixed by Claude 1 Dec 21:00 (src/main.jsx + src/style.css, needs your rebuild)
+Drift row shows the whole time in hero (not only while speaking) and on an empty results page; notices are no longer rendered on the voice-only kiosk (they still appear in the transcript); empty "No lights found / Tell me which requirement" page removed for voice-only; product/fit/handoff panels close when the kiosk returns to attract; photos fill their cards; reply no longer clipped; long names capped at 2 lines; scrollbars hidden; hint line no longer overlaps cards.
+
+
+---
+
+# DEMO 1 Dec 20:00 — what Claude saw watching Kayla's live voice demo in Chrome (23 issues, Kayla is confirming)
+
+Owner in brackets: [S] = server/brain (Codex), [F] = front-end layout (Claude will fix), [B] = both.
+
+**Stuck / lost screen**
+1. [B] Product window (Velisse) stayed open after "show me something else"; behind it the kiosk had already gone back to the start screen. Kayla: "THE LIGHT ISNT GOING OFF MY SCREEN WHEN I ASKED IT TO SHOW ME SOMETHING ELSE". Any new list, reset or home must close the product/fit/phone/staff panel.
+2. [S] Kiosk dropped back to "Say Hey LIMI" mid-conversation ~10 s after the adviser asked a question.
+3. [S] List of lights vanished; reply "What would you like to change about the light?" on an empty home screen.
+4. [S] "Which number light would you like to see?" with no lights on screen.
+5. [S] "Thinking…" on a blank screen for 10–20 s, twice.
+6. [-] Chrome microphone "Permission denied" on load/reload (Chrome site setting on the Mac).
+
+**Wrong thing shown / said**
+7. [S] Heard "umbrella chandelier" / "sealing height" (likely Amariella / ceiling height) and opened the Velisse. Bias speech recognition with product names; fuzzy-match heard names against the lights ON SCREEN first.
+8. [S] Said "We've opened the Crystallite in Nickel" — nothing opened (no ui:product).
+9. [S] "I can't find the Crystalle 24 pendant" while "Crystallite Chandelier – Nickel 24 Pendant" was card 4 on screen.
+10. [S] Told double-height and 2.4 m, still asked ceiling height.
+11. [S] "More traditional designs" list still had AeroHalo Modern, Astoria.
+12. [B] Developer text shown to the customer: "No new matching lights were found. The screen action was already applied. A spoken response is still required." Never send internal notices to the kiosk; front-end will also stop rendering notices in voice-only mode.
+
+**Looks bad**
+13. [F] Best-seller row only shows while speaking; blank while listening/thinking.
+14. [F] Row very faint when it does appear.
+15. [B] Room-background photos mixed with clean white ones in results (Paisley, Rowan, Odessa, most grand chandeliers). Prefer the clean variant photo when one exists.
+16. [F] Photos small inside wide grey boxes.
+17. [F] Moving-rows layout: first card cut off at left, number missing.
+18. [F] Hint line overlaps bottom row of cards.
+19. [F] Long names wrap to three lines.
+20. [F] Adviser reply clipped at the top of its box.
+21. [F] Touch leftovers on voice-only: option buttons in product window, "Explore all lighting", X on messages.
+22. [F] Scrollbars beside results and in product window.
+23. [F] Empty state "No lights found just yet. Try another search or clear your filters."
+
+---
+
+# ROUND 7 — full release audit and final follow-ups
+
+Pinned source `137dabc`: **490/501 original customers raw clean (97.8%)**, plus **38/40 additional wording customers (95%)**. Combined **528/541 (97.6%), 1,252 turns, median 2,690 ms, p90 7,953 ms, zero timeouts or internal markers**. The unchanged original fixture meets the Round 7 97% requirement and the additional set meets 90%. A, B, C, E, F, G, I, J, K, M, O, P and Q had no scenario failures. Evidence: `work/round7-release-full.json`; the run was not restarted or edited to improve its score.
+
+The 13 raw flags were one slow 12.2-second named-product reply, two incomplete option read-outs, one unnamed high-ceiling recommendation, six product introductions lacking useful detail, and three budget acknowledgements flagged by the broad checker. None of the three asked for a budget. After this full run, option-value verification, local best-choice intent routing and source-based drop/size introduction fallbacks corrected the functional omissions. Their focused recheck was **13/16 raw clean, 41 turns**; the three remaining flags were those same allowed acknowledgement patterns. All D/H/L/P functional follow-ups passed. Evidence: `work/round7-final-followups.json`.
+
+Further recorded-input testing exposed occasional unverified ceiling-fit assurances or repeated questions despite the model instructions. The final speech-validation layer now withholds that audio/caption, replaces it with a checked read-out using the same Native Live Kore model, and preserves validated audio order/highlight timing. A failed replacement is bounded and recoverable. Numeric/option facts are checked before held audio is released. Photo narration starts its own reply version; new photo picks clear stale fit/product references. Written replies use the same fit-claim check. Fault-injection tests verify that invalid audio never reaches the client and cannot create a retry loop.
+
+The current frontend is Claude’s evening visual pass, with Kayla’s explicit spacing changes preserved: centred attract masthead, clean product images, no best-seller heading, the attract reel retained, and the extra ambient collection shown only during actual speaking. Clean best sellers are used first, followed by verified clean newest shots. Exact recommendation/variant images are unchanged. Mic permission for localhost was restored in Chrome and standby recording was verified. The final nine-turn recorded-input check passed, with PCM audio verified on every reply and assertions against repeated questions and unverified ceiling-fit claims. It is separate from physical store acceptance.
+
+**265 regression tests pass.** Final validation: **9/9 recorded-audio turns passed**, with real PCM output on every turn (`work/round7-audio-verified.json`), and **7/7 focused live customers / 21 turns passed**, no markers or timeouts (`work/round7-guard-release.json`). The final safety layer additionally re-speaks repeated questions once before releasing audio; unverified fit assertions and invalid factual read-outs are withheld. Fault-injection tests verify bounded recovery. Ready for Claude audit. Earlier validation chronology is retained for review.
+
+---
+
+# ROUND 7 — backend fixes and voice-turn verification (1 December)
+
+The shared request interpreter now classifies free-form shopper meaning with evidence-bearing facts, while exact navigation/source-fact requests stay local. The classification model is a separate lightweight Vertex adapter; Native Live 2.5 Kore remains the speaking voice. Numeric GBP words/ranges use local number parsing. Room aliases cannot weaken the bathroom/IP requirement; an interpreted fixture finish takes precedence over an inferred palette answer. The source-backed variant/type/finish/price/safety filters still decide every card.
+
+Fixed: unsaved displayed choices can generate a phone shortlist; table-lamp family categories are corrected at enrichment; price ranges preserve both bounds; stacked exclusions persist; cheaper-of-these prices the existing set; low ceilings lead with the shortest verified drops rather than a price spread. Shortlist/picks/home acknowledgements use the actual action, and deferred reset events precede terminal `done` while retaining frontend audio-drain semantics. Headroom concerns use the confirmed fit intent; merely supplying height leaves cards visible.
+
+A recorded-PCM journey exposed overlapping Native replies, beyond the typed fixtures. The reply transport now fences obsolete provider events/tools and uses one confirmed reply stream. History does not duplicate user turns. Verbatim read-outs retain numeric values and fact kinds, with a bounded same-model retry. Transcript duplicate chunks and incomplete navigation acknowledgements are checked. Discovery still uses natural wording with only unasked, missing follow-up topics. No CSS/layout changes; main.jsx changes are phone-handoff state/prop logic only.
+
+Validation chronology (keep these separate):
+- Full run before the last corrections: **541 synthetic customers / 1,252 voice-socket turns, 510/541 raw clean, median 2,471 ms, zero timeouts/internal markers**. This includes the original unchanged 501 plus 40 separately defined paraphrase customers. The 40 scored 39/40; the remaining flag was a budget acknowledgement, not a budget question. Evidence: `work/round7-complete-live.json`.
+- Rechecked all changed critical groups, price/safety/ceiling/navigation flows and failures: **236/242 raw clean, 462 turns, median 2,167 ms, zero timeouts/markers**. Five flags were the previously allowed budget acknowledgements; Alba's dimensions turn genuinely repeated prior replies and was then fixed by reply-stream isolation. Evidence: `work/round7-final-recheck.json`.
+- Reply-stream follow-up: **26/27 raw clean across 65 turns**; Alba dimensions passed. The remaining failure exposed the finish-versus-palette precedence bug, now covered by a regression test and a final focused check. Do not label these partial runs a fresh full-501 pass.
+- **Nine recorded-audio turns passed after local Hey LIMI recognition:** living-room request, full brief, open first, explicit fit, save, different light/home, phone, staff, reset. The journey asserts no repeated question or unverified ceiling-fit claim on the brief. Evidence: `work/round7-isolated-pcm.json`. This is a recorded-input backend journey, separate from physical microphone/visual acceptance.
+- Browser desk-test mode verified eight brass cards with eight loaded exact variant images and a real QR for an unsaved displayed set. The normal user page stays voice-only. All **1,940 gallery files** passed local image-header checks: 381 public products, 187 lighting families; 623/647 lighting variants have verified option photos. The other 24 remain unavailable rather than borrowing another finish. Evidence: `work/round7-image-verification.json`.
+
+**265 regression tests pass.** Build passes. The last focused check passed **4/4 customers, 13 turns**, covering Alba facts, shortlist return, multiple constraints and brass-after-room-palette refinement (`work/round7-release-targeted.json`). Test audio, credentials, local runtime bundles and raw captures remain ignored. Use `AUDIT_EXTRA_FIXTURE=test/fixtures/intent-paraphrases.js AUDIT_GROUPS=R npm run audit:voice` for the separate paraphrase set; the original fixture is unchanged. The fresh full audit completed on the pinned source version; its result and subsequent focused follow-ups are recorded at the top.
+
+---
+
+# ROUND 6 — Claude's own re-run on the fixed build (1 Dec 17:31–18:03), 559 customers
+
+**The 501 you already had: 471 clean (94%).** Median 4.8 s, p90 7.7 s, 12 timeouts. Huge improvement (was 65%, 8.6 s).
+**58 NEW customers you had not seen (group R, same intents, different words): 20 clean (34%).**
+That gap is the finding: the fixes match the test's exact phrasings, not the customer's meaning. A real shopper never says the test sentence. Please fix by INTENT (let the model classify: wants-staff / wants-phone / wants-reset / finish / price cap / exclusion / wet-area / outdoor / ordinal), not by adding these new sentences to a phrase list — round 7 will use a third, different set of wordings.
+
+## Unseen phrasing that failed (R)
+T1. **Price words:** "less than 150 quid" → £185, £300 pendants. "nothing over a grand" → £1,150, £1,350 + reply "I do not have the ability to control lighting". "I've got about 300 pounds for…" → £390, £465 + reply "I cannot see the room, so I don't know what colours are there". "between 100 and 200 pounds" → £220, £300.
+T2. **Finish in a natural sentence:** "something in antique brass to hang over the dining table" → Paisley, Blaton [sand gold]. "Do any of your chandeliers come in gold?" → Monaco Crystal, Knox.
+T3. **Stacked exclusions:** "I hate gold" → no new list; "And no black either" → Monroe [Gold], Valencia [Gold] back on screen.
+T4. **Wet / outdoor by other words:** "I need an IP rated light" → "Which room?" + 10 un-rated. "Lights for my balcony", "covered veranda" → "suitable for a covered veranda" + un-rated Colorado, Lucian. (The 20 original G phrasings now pass 20/20.)
+T5. **Staff:** "Is there a real person I can talk to?" → offers, no ui:staff. "Could you fetch a colleague?" → "I've called a staff member" but NO ui:staff (says it did, did not). "Who do I pay?" → no ui:staff.
+T6. **Phone:** "Can you WhatsApp me these?", "Ping this to my phone", "Send me a link", "can I take the list?" → "Saved that option to your shortlist" (wrong action), no ui:phone.
+T7. **Reset / goodbye:** "Wipe it and start fresh", "Scrap that, new customer", "Let's go back to the very beginning" → says fresh/"main menu", no ui:reset. "Right, I'm off, ta" → "Do you need any help with anything else?". "Cheers, that's me done" → "do you have a style or finish in mind?".
+T8. **Ordinals:** "What about the one at the end?" → describes a light but does not open it; "Add that to my list" → not saved.
+T9. **Low ceiling in story form:** "cottage has really low beams, about 2 metres" → Noctis Crystal Pendant, Eira Pendant. "Flush ones, my ceiling is only 2.2 metres" (after a type switch) → no list.
+
+## Left in the original 501 (30)
+- 12 timeouts, 7 of them on "Show me the <full product name>" (opens the product, then never speaks): Saphera Chandelier – Round, Maddison Chandelier – Round, Saphera Wall Light – Medium, Arlo Pendant – Smoked Glass, Altair Pendant Light, Frazer Pendant – Gold, Jovi Table Lamp – Crystal. Also "most expensive light", "smart lights / Alexa".
+- O (corrections) 13/20 — still the weakest original group.
+- 14 × table lamps filed under category "Floor lamps" in catalogue.json (Kare, Ebony, Carina, Jovi, Elis, Clarity Table Lamp – Gold…). Data fix.
+- "floor lamps under 200 pounds" → "having trouble bringing those up". Brogan options: says "80cm chrome or a 60cm" instead of 2-ring / 3-ring. Orla "What are the dimensions?" → "has one listed option, at £80".
+
+## Acceptance for round 7
+Original 501 ≥ 97% AND a new unseen set ≥ 90%. Any reply that says an action happened ("I've called staff", "cleared", "sent") must carry the matching ui event.
+
+---
+
 # ROUND 6 — final local prototype and acceptance evidence
 
 **Full run, unchanged 501-customer fixture:** 501 customers / 1,192 real voice-socket turns, four concurrent sessions. **483/501 raw clean (96.4%); median 2,065 ms; p90 3,617 ms; zero timeouts, service errors, internal prompt markers or unrated bathroom/outdoor results.** Native read-only speech recovery was used 85 times. The full raw evidence is `work/round6-acceptance-live-results.json`.

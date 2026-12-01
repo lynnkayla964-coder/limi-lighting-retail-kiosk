@@ -23,8 +23,8 @@ a{color:inherit}
 
 /* Top bar */
 .topbar{height:4.6rem;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 2rem;gap:1.5rem;background:#fdfbf9}
-.brand{font-family:Cormorant,Georgia,serif;font-size:2.3rem;letter-spacing:-.07em;line-height:.8;text-align:center}
-.brand span{display:block;letter-spacing:.5em;font-family:Raleway,sans-serif;font-size:.6rem;margin-top:.5rem;padding-left:.4em}
+.brand{font-family:Cormorant,Georgia,serif;font-size:3rem;font-weight:500;letter-spacing:-.065em;line-height:.8;text-align:center}
+.brand span{display:block;letter-spacing:.48em;font-family:Raleway,sans-serif;font-size:.72rem;font-weight:500;margin-top:.4rem;padding-left:.4em}
 .storelabel{font-size:.8rem;letter-spacing:.12em;border-left:1px solid var(--line);padding-left:1.4rem;line-height:1.5}
 .storelabel span{display:block;font-size:.9rem;letter-spacing:0;color:var(--muted)}
 nav{margin-left:auto;display:flex;gap:.6rem;align-items:center}
@@ -373,7 +373,7 @@ h1{font-size:2.4rem}
 /* Browsing: two whole rows per screen, and scrolling settles on a row so no light sits half off-screen */
 .docked.view-catalogue .product-grid{grid-template-columns:repeat(auto-fill,minmax(13rem,1fr))}
 .docked.view-catalogue .product-photo{aspect-ratio:5/4}
-.docked .browse-scroll{scroll-snap-type:y proximity;scroll-padding-top:1rem;padding-bottom:3rem}
+.docked .browse-scroll{padding-top:max(0px,calc(1.4rem - .5cm));scroll-snap-type:y proximity;scroll-padding-top:1rem;padding-bottom:3rem}
 .docked .product-card{scroll-snap-align:start}
 
 /* ───────── Assistant first (Claude) ─────────
@@ -424,7 +424,7 @@ h1{font-size:2.4rem}
    .attract: nobody is at the screen. A slow reel of lights fills it; the adviser is just a line and an invitation at the bottom.
    First touch: the reel sinks away, the line rises to the centre, the adviser greets and starts listening. */
 main{position:relative}
-.showcase{position:absolute;inset:0 0 9.5rem 0;z-index:1;background:var(--paper);display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;gap:1rem;padding:1.2rem 2rem 0;
+.showcase{position:absolute;inset:-.5cm 0 calc(9.5rem + .5cm) 0;z-index:1;background:var(--paper);display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;gap:1rem;padding:1.2rem 2rem 0;
  transition:opacity .9s ease,transform 1.1s cubic-bezier(.3,.7,.2,1)}
 .showcase>.eyebrow{font-size:.85rem;letter-spacing:.3em;color:#8d8a6c}
 .hero:not(.attract) .showcase{opacity:0;transform:translateY(10%) scale(.92);pointer-events:none}
@@ -447,7 +447,7 @@ main{position:relative}
 .showcase-caption p{font-size:1.15rem;color:#6d7166;margin-top:.3rem}
 /* Adviser while waiting: a line and an invitation, low on the screen */
 .kore-panel{transition:left var(--glide),top 1s cubic-bezier(.3,.75,.2,1),width var(--glide),transform var(--glide),background .6s,border-color .6s,box-shadow .6s,padding var(--glide)}
-.attract .kore-panel{top:calc(100% - 8.5rem);gap:.6rem;padding-top:.6rem}
+.attract .kore-panel{top:calc(100% - 8.5rem - .5cm);gap:.6rem;padding-top:.6rem}
 .attract .kore-welcome h2,.attract .composer{display:none}
 .attract .kore-welcome>p:last-child,.hero.idle.attract .kore-welcome>p:last-child{margin-top:.2rem;animation:breatheText 3.2s ease-in-out infinite}
 @keyframes breatheText{50%{opacity:.45}}
@@ -545,6 +545,34 @@ main{position:relative}
 @media(orientation:portrait){.product-grid.wide{--wide-chrome:28rem}.view-recommended .product-grid.mid,.view-saved .product-grid.mid{grid-template-columns:repeat(2,minmax(0,1fr))}.product-grid.mid .product-photo{height:calc((100vh - var(--wide-chrome,30rem))/4 - 6.4rem)}}
 @media(max-width:760px){.product-grid.mid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.product-grid.mid .product-photo{height:auto;aspect-ratio:1/1}.product-grid.wide .product-photo{height:9rem}}
 
+/* ---------- Visual pass (Claude, 1 Dec evening): masthead, reel, captions ---------- */
+.topbar{position:relative;z-index:6}
+.brand{position:absolute;left:2.2rem;top:.85rem;font-size:3.3rem;transition:left .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1),font-size .9s cubic-bezier(.2,.7,.2,1),top .9s}
+.brand span{font-size:.78rem;letter-spacing:.5em;margin-top:.45rem}
+.topbar.quiet .brand{left:50%;transform:translateX(-50%);top:1.5rem;font-size:5.2rem}
+.topbar.quiet .brand span{font-size:1.05rem;letter-spacing:.62em;margin-top:.7rem;padding-left:.62em}
+.attract .showcase{padding-top:5.4rem}
+.reel figure[data-pos="-1"]{opacity:.62;transform:translate(-148%,-47%) scale(.6)}
+.reel figure[data-pos="1"]{opacity:.62;transform:translate(48%,-47%) scale(.6)}
+.reel figure[data-pos="-2"]{opacity:.26;transform:translate(-226%,-45%) scale(.38)}
+.reel figure[data-pos="2"]{opacity:.26;transform:translate(126%,-45%) scale(.38)}
+.showcase-caption h2{font-size:3.3rem}
+.showcase-caption p{font-size:1.3rem;letter-spacing:.04em}
+@media(max-width:760px){.brand{position:static;transform:none!important;font-size:2.4rem}.attract .showcase{padding-top:1.2rem}}
+
+.drift-track{background:var(--paper)}.drift img{opacity:1}
+
+/* ---------- Demo fixes (Claude, 1 Dec 21:00) ---------- */
+.voice-only .browse-scroll,.voice-only .modal,.voice-only .conversation{scrollbar-width:none}
+.voice-only .browse-scroll::-webkit-scrollbar,.voice-only .modal::-webkit-scrollbar,.voice-only .conversation::-webkit-scrollbar{display:none}
+.voice-only .docked .browse-scroll{padding-bottom:5.5rem}
+.no-results .intro{visibility:hidden}
+.view-recommended .product-title,.view-saved .product-title{max-height:2.6em;overflow:hidden}
+.view-recommended .product-photo .open-product,.view-saved .product-photo .open-product{width:100%;height:100%;padding:.35rem;display:block}
+.view-recommended .product-photo img,.view-saved .product-photo img{width:100%;height:100%;object-fit:contain}
+.view-recommended .product-grid.wide,.view-saved .product-grid.wide{-webkit-mask-image:linear-gradient(90deg,transparent,#000 2%,#000 98%,transparent);mask-image:linear-gradient(90deg,transparent,#000 2%,#000 98%,transparent)}
+.docked .conversation{display:flex;flex-direction:column;justify-content:flex-start;overflow:hidden}
+.docked .message.model p,.docked .message.model.latest p{-webkit-line-clamp:10;font-size:1.15rem;line-height:1.32}
 /* The LG C1 uses Chromium 79. Use physical spacing and vh where modern
    flex gaps, aspect ratios and dynamic viewport units are unavailable. */
 .limi-tv {
@@ -739,51 +767,65 @@ main{position:relative}
 .limi-tv .detail .options .chip { min-height: 2.7rem; }
 .limi-tv .thumbnails { flex-wrap: wrap; }
 
-.tv-reply {
-  position: fixed;
-  bottom: 1.35rem;
+.limi-tv .tv-hero-topbar { background: var(--paper); border-color: transparent; }
+.limi-tv .topbar .brand { position: static; margin-right: 1rem; }
+.limi-tv .tv-hero-topbar .brand {
+  position: absolute;
   left: 50%;
-  z-index: 20;
-  width: min(64rem, 80vw);
+  top: 1.5rem;
   transform: translateX(-50%);
-  padding: .9rem 1.6rem 1rem;
-  border: 1px solid #ffffff38;
-  border-radius: .95rem;
-  background: #222820f5;
-  color: #faf8ee;
-  box-shadow: 0 .45rem 1.9rem #171c1555;
+  font-size: clamp(3.2rem, 4.6vw, 5.2rem);
+}
+.limi-tv .tv-hero-topbar .brand span { text-align: center; }
+.limi-tv .tv-hero-topbar .storelabel { display: none !important; }
+.limi-tv .tv-hero-topbar nav { margin-left: auto; }
+.limi-tv .hero main { height: 100%; }
+.limi-tv .hero .browse-scroll[hidden] { display: none; }
+.limi-tv .hero .showcase {
+  grid-template-rows: minmax(0,1fr) auto;
+  inset: 0 0 4rem;
+  padding: 3.9rem 2rem 1.1rem;
+}
+.limi-tv .reel::before { height: min(70vh,60vw); }
+.limi-tv .reel figure { width: min(52vh,38vw); height: min(52vh,38vw); }
+.limi-tv .reel figure[data-pos="0"] img { animation: none; }
+.tv-voice {
+  position: fixed;
+  z-index: 20;
+  bottom: 1.1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(48rem, 72vw);
   text-align: center;
+  color: var(--ink);
   pointer-events: none;
 }
-.tv-reply-status {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #ddd5b9;
-  font-size: 1rem;
-  font-weight: 600;
+.tv-voice .ribbon {
+  position: relative;
+  display: block;
+  width: 70%;
+  height: 1.55rem;
+  margin: 0 auto;
 }
-.tv-reply p {
-  margin: .2rem 0 0;
-  max-height: 3.9em;
-  overflow: auto;
-  font-size: clamp(1.15rem, 1.55vw, 1.7rem);
-  line-height: 1.3;
+.tv-voice .ribbon .amp { transform: scaleY(.12); }
+.tv-voice[data-state="speaking"] .ribbon .amp { animation: voice .9s ease-in-out infinite alternate; }
+.tv-voice.active {
+  padding: .1rem 1.4rem .7rem;
+  border-radius: 1rem;
+  background: linear-gradient(180deg,#f6f3e9dc,#f6f3e9);
 }
-.tv-reply-pulse {
-  width: .48rem;
-  height: .48rem;
-  margin-right: .55rem;
-  border-radius: 50%;
-  background: #ddcb8f;
-  animation: tv-reply-pulse 1s ease-in-out infinite alternate;
-}
-@keyframes tv-reply-pulse {
-  from { opacity: .4; }
-  to { opacity: 1; }
+.tv-voice-caption span { font-size: .89rem; color: #655334; }
+.tv-voice-caption p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  margin: .1rem 0 0;
+  font-size: clamp(1.18rem,1.6vw,1.65rem);
+  line-height: 1.36;
 }
 @media (prefers-reduced-motion: reduce) {
-  .tv-reply-pulse { animation: none; }
+  .tv-voice .ribbon .amp, .tv-voice .ribbon path { animation: none !important; }
 }
 @media (max-width: 1300px) {
   .limi-tv .topbar { padding: 0 1.8rem; }
