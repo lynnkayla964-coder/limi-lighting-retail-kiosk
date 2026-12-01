@@ -10,7 +10,8 @@
     "test": "node --test test/*.test.mjs",
     "catalogue": "node scripts/import-full-catalogue.mjs",
     "setup:wake": "sh scripts/setup-wake.sh",
-    "prepare:runtime": "node scripts/prepare-runtime.mjs"
+    "prepare:runtime": "node scripts/prepare-runtime.mjs",
+    "audit:voice": "node scripts/audit-kiosk.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

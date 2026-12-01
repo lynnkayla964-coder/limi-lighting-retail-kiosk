@@ -5,7 +5,7 @@ import{recommend}from'./recommend.mjs';
 const missingPhoto='/catalogue/option-photo-unavailable.svg';
 const numbers=['budget','ceilingHeightCm','tableHeightCm','tableLengthCm','tableWidthCm','minClearanceCm','maxWidthCm','maxLengthCm','requiredLumens'];
 const strings=['room','use','productType','placement','heightType','tableHeightType','shape','style','finish','referenceProductId','environment','profile','scale','colourScheme','lightingTone','brightnessPreference','selectionMode'];
-const lists=['excludedFinishes','excludedShapes','excludedStyles','excludedProductIds'];
+const lists=['excludedFinishes','excludedShapes','excludedStyles','excludedProductIds','excludedMaterials'];
 export function validUse(value){return typeof value==='string'&&!/^(?:(?:linear|round|small|large)\s+)?(?:chandeliers?|pendants?|ceiling lights?|wall lights?|floor lamps?|table lamps?)$/i.test(value.trim());}
 export function mergeConstraints(current={},patch={}){
  const out={...current};
@@ -32,7 +32,7 @@ function safeReason(reason,p,v){let conflict=false;const selected=variantOptions
 export class AdviserActions{
  constructor({products,variants}){Object.assign(this,{products,variants});this.constraints={};this.visible=[];this.seen=new Set();this.selected=new Map();this.moreOnly=false;}
  optionsFor(id,constraints=this.constraints){return recommend(this.variants,constraints).results.filter(v=>v.id===id&&(!constraints.finish||finishMatches(v.finish,constraints.finish)));}
- resultFor(p,v,reason){return{id:p.id,key:selectionKey(p.id,v.variantId),displayName:optionDisplayName(p,v),reason:safeReason(reason,p,v),checks:v.checks||[],status:v.status,variantId:v.variantId,variantTitle:publicVariantTitle(v),verifiedFinish:v.finish,finishEvidence:v.finishEvidence,price:v.price,image:p.variantImages?.[v.variantId]||missingPhoto,imageVerified:!!p.variantImages?.[v.variantId]};}
+ resultFor(p,v,reason){return{id:p.id,key:selectionKey(p.id,v.variantId),displayName:optionDisplayName(p,v),category:v.category,reason:safeReason(reason,p,v),checks:v.checks||[],status:v.status,variantId:v.variantId,variantTitle:publicVariantTitle(v),verifiedFinish:v.finish,finishEvidence:v.finishEvidence,price:v.price,image:p.variantImages?.[v.variantId]||missingPhoto,imageVerified:!!p.variantImages?.[v.variantId]};}
  show({products=[],constraints={},comparison=false,allowMissingPhoto=false,limit=3}={}){
   this.constraints=mergeConstraints(this.constraints,constraints);
   const effective=this.moreOnly?mergeConstraints(this.constraints,{excludedProductIds:[...new Set([...(this.constraints.excludedProductIds||[]),...this.seen])] }):this.constraints;
@@ -68,7 +68,7 @@ export class AdviserActions{
   }else{
    const prices=this.visible.map(p=>Number(p.price)).filter(n=>n>0),ceiling=Number.isFinite(maxPrice)?maxPrice:target?.price??prices.sort((a,b)=>a-b)[Math.floor(prices.length/2)];
    comparisonPrice=ceiling;if(!Number.isFinite(ceiling))return{products:[],clarification:'Which current option should I compare the price against?'};
-   const reference=target||this.visible.find(p=>p.price===ceiling),family=reference&&this.products.find(p=>p.id===reference.id),original=reference&&this.variants.find(v=>v.id===reference.id&&v.variantId===reference.variantId),finish=next.finish||original?.finish;candidates=candidates.filter(v=>v.price<=ceiling*.9&&v.price>=ceiling*.5&&(!finish||finishMatches(v.finish,finish))&&(!family||(v.category||this.products.find(p=>p.id===v.id)?.category)===family.category)&&(!next.shape||v.shape===next.shape));
+   const reference=target||this.visible.find(p=>p.price===ceiling),family=reference&&this.products.find(p=>p.id===reference.id),original=reference&&this.variants.find(v=>v.id===reference.id&&v.variantId===reference.variantId),finish=next.finish||original?.finish;candidates=candidates.filter(v=>v.price<=ceiling*.9&&v.price>=ceiling*.5&&(!finish||finishMatches(v.finish,finish))&&(!family||(v.category||this.products.find(p=>p.id===v.id)?.category)===family.category&&this.products.find(p=>p.id===v.id)?.category===family.category)&&(!next.shape||v.shape===next.shape));
    candidates.sort((a,b)=>b.score-a.score||a.checks.length-b.checks.length||b.price-a.price);
   }
   const picked=[];for(const v of candidates){if(picked.some(p=>p.id===v.id))continue;picked.push(v);if(picked.length===3)break;}

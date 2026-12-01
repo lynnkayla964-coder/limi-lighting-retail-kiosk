@@ -2,7 +2,7 @@
 
 Work-in-progress customer-side showroom prototype. Voice starts with **Hey LIMI**; the kiosk is voice-operated, with phone QR upload, catalogue recommendations, product/finish selection, shortlist and a height/clearance illustration.
 
-**This branch contains the 1 December audit fixes, pending Claude’s independent scenario re-run. It is not a production release.** See [HANDOFF.md](HANDOFF.md) and [KNOWN-ISSUES.md](KNOWN-ISSUES.md).
+**Round 6: 483/501 raw clean (96.4%), 2.07-second median, no timeouts or internal markers. Budget-acknowledgement false positives require the review recorded in AUDIT-FLOW.md. Independent and physical kiosk acceptance remain separate; this is not a production release.** See [HANDOFF.md](HANDOFF.md) and [KNOWN-ISSUES.md](KNOWN-ISSUES.md).
 
 ## Run locally
 
@@ -63,3 +63,7 @@ npm run build
 Broad searches show up to 10 verified catalogue options when available, refinements 6–8, and explicit best-three requests 3. Wide-list card numbers retain the server-sent order. Store hours are optional confirmed configuration in `STORE_HOURS_JSON` with `STORE_TIME_ZONE`; empty configuration stays unknown. HTTP kiosk sessions are short-lived and kept in process memory, cleared on customer reset.
 
 Search speech asks about the room’s existing colour scheme and style instead of narrating option counts. “Narrow it down” selects a smaller set from the displayed options; subsequent answers preserve that narrowing. Broad searches use the existing larger two-row picture presentation.
+
+The prototype uses `europe-west4` for the original Native Live Kore voice. This region was verified during the Round 6 audit after the US region returned resource-exhaustion errors. Credentials are cached only until their actual Google expiry (with a safety margin), and transient Live disconnects have bounded recovery. Known prices, options and dimensions are answered locally; the native voice writes conversational wording without a second text-model call.
+
+Run `npm run audit:voice` against the running local kiosk to execute the same 501 synthetic customers / 1,192 voice turns from Claude's audit. This makes live calls to the configured provider, with four concurrent sessions by default. It emulates screen acknowledgements and checks wire events; it does not replace a real microphone/speaker or visual kiosk check. Results go to `work/shopper-audit-results.json`. Use `AUDIT_IDS=M09,C10 npm run audit:voice` for a focused check. The full run exits unsuccessfully below 95% clean, above a 5-second median, for any safety-filter failure, or below 90% in a critical group.

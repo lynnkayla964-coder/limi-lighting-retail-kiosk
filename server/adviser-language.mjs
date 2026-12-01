@@ -1,3 +1,4 @@
+import{optionDisplayName}from'../shared/selection.mjs';
 import{publicVariantTitle}from'./variant-finish.mjs';
 
 // Read only the selected variant's dimensions. A family may contain very
@@ -8,7 +9,7 @@ export function adviserRecords(brain,command={},text=''){
  return chosen.slice(0,10).map(card=>{
   const p=brain.products.find(p=>p.id===card.id),v=brain.actions.variants.find(v=>v.id===card.id&&v.variantId===card.variantId);
   if(!p||!v)return null;
-  return{name:p.name,id:p.id,variantId:v.variantId,variant:publicVariantTitle(v),priceGBP:v.price,finish:v.finish||null,finishEvidence:v.finishEvidence,category:p.category,description:p.description?.slice(0,2400),catalogueWarning:p.needsReview,specifications:v.specificationRows,unmatchedSourceSpecifications:!v.specificationRows?.length?p.specifications:undefined,dimensions:{minDropCm:v.minInstalledDropCm,maxDropCm:v.maxInstalledDropCm,bodyHeightCm:v.bodyHeightCm,widthCm:v.widthCm,lengthCm:v.lengthCm,depthCm:v.depthCm},dropEvidence:v.dropEvidence,ipRating:v.ipRating||null,checks:card.checks||[],imageVerified:!!p.variantImages?.[v.variantId],otherOptions:p.variants.map(option=>{const fact=brain.actions.variants.find(v=>v.id===p.id&&v.variantId===option.id);return{variant:publicVariantTitle(fact||{variant:option.title}),finish:fact?.finish||null,priceGBP:option.price,available:option.available};}),source:p.sourceUrl};
+  return{name:optionDisplayName(p,v),sourceFamily:p.name,id:p.id,variantId:v.variantId,variant:publicVariantTitle(v),priceGBP:v.price,finish:v.finish||null,finishEvidence:v.finishEvidence,category:p.category,description:p.description?.slice(0,2400),catalogueWarning:p.needsReview,specifications:v.specificationRows,unmatchedSourceSpecifications:!v.specificationRows?.length?p.specifications:undefined,dimensions:{minDropCm:v.minInstalledDropCm,maxDropCm:v.maxInstalledDropCm,bodyHeightCm:v.bodyHeightCm,widthCm:v.widthCm,lengthCm:v.lengthCm,depthCm:v.depthCm},dropEvidence:v.dropEvidence,ipRating:v.ipRating||null,checks:card.checks||[],imageVerified:!!p.variantImages?.[v.variantId],otherOptions:p.variants.map(option=>{const fact=brain.actions.variants.find(v=>v.id===p.id&&v.variantId===option.id);return{variant:publicVariantTitle(fact||{variant:option.title}),finish:fact?.finish||null,priceGBP:option.price,available:option.available};}),source:p.sourceUrl};
  }).filter(Boolean);
 }
 

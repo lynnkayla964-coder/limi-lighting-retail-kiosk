@@ -7,15 +7,22 @@ import {navigationIntent} from './navigation-intent.mjs';
 // goes to the provider. Both typed entry paths use this same classifier.
 export function quantityForCost(text=''){if(!/how much|total|cost|price/i.test(text))return null;const m=text.match(/\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d{1,3})\b/i);if(!m)return null;const n=Number(m[1])||({one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12}[m[1].toLowerCase()]);return n>0&&n<=100?n:null;}
 export function localRequest(text,context={}) {
- const t=String(text||'').trim();if(/compare|side by side/i.test(t)){const positions=screenPositions(t);if(new Set(positions).size>=2)return{text:t,facts:{},command:{action:'compareProducts',positions:[...new Set(positions)]}};return null;}const facts={...preferenceFactsFromSpeech(t,context.constraints||{}),...constraintsFromUserTurn(t,context.constraints||{}),...contextualFacts(t,context.pendingQuestion,{roomLook:!context.constraints?.colourScheme&&context.askedQuestions?.includes('roomLook'),ceiling:!context.constraints?.ceilingHeightCm&&context.askedQuestions?.includes('ceiling')})};let command;
- if(facts.fixtureFinishRequest&&(facts.globalFinishAnswer||!/\b(?:this|that|it|first|second|third|selected)\b/i.test(t)))command={action:'recommend'};
+ const t=String(text||'').trim();if(/compare|side by side/i.test(t)){const positions=screenPositions(t);if(new Set(positions).size>=2)return{text:t,facts:{},command:{action:'compareProducts',positions:[...new Set(positions)]}};return null;}const facts={...preferenceFactsFromSpeech(t,context.constraints||{}),...constraintsFromUserTurn(t,context.constraints||{}),...contextualFacts(t,context.pendingQuestion,{roomLook:!context.constraints?.colourScheme&&context.askedQuestions?.includes('roomLook'),ceiling:!context.constraints?.ceilingHeightCm&&context.askedQuestions?.includes('ceiling')})};if(facts.fixtureFinishRequest&&!context.selectedProductId&&!/\b(?:first|second|third|selected|this one|that one)\b/i.test(t))facts.globalFinishAnswer=true;let command;
+ if(/(?:speak|talk).{0,16}(?:someone|somebody|human|person)|\b(?:staff|human|assistant)\b|anyone who works here|somebody come over|need a person|who can I ask about fitting/i.test(t))command={action:'staff'};
+ else if(/(?:share|upload|drop).{0,30}(?:photo|picture|image)|(?:photo|picture|image).{0,30}from.{0,15}(?:phone|mobile)/i.test(t))command={action:'photo',mode:/room/i.test(t)?'room':'fitting'};
+ else if(/(?:text|email) me|(?:put|send|show|get).{0,25}(?:phone|mobile)|give me a qr|take this home|look at these later at home/i.test(t))command={action:'phone'};
+ else if(/start over|clear everything|new search from scratch|forget all that|begin again/i.test(t))command={action:'reset'};
+ else if(/that.s all.{0,15}thank|i am done|i.m done|i am leaving|see you later/i.test(t))command={action:'goodbye'};
+ else if(facts.fixtureFinishRequest&&(facts.globalFinishAnswer||!/\b(?:this|that|it|first|second|third|selected)\b/i.test(t)))command={action:'recommend'};
  else if(facts.fixtureFinishRequest&&facts.finish)command={action:'finish',finish:facts.finish};
+ else if((facts.environment==='outdoor'||facts.room==='bathroom')&&!/\b(?:is|are|would|can)\b.{0,15}\b(?:it|this|that|they|these)\b.{0,25}(?:safe|waterproof|work)/i.test(t))command={action:'recommend'};
  else if(/\bnarrow(?: it| them| this| these| those| the choices| the options| the list)? down\b|\bnarrow down\b/i.test(t))command={action:'narrow'};
  else if(context.pendingQuestion&&/no preference|don.t mind|not sure|don.t know/i.test(t)){facts.declinedPreference=true;command={action:'recommend'};}
  else if(/\b(?:bye|goodbye|see you)\b/i.test(t))command={action:'goodbye'};
  else if(/(?:what time|when).*(?:close|open)|are you open|opening hours|closing time/i.test(t))command={action:'storeHours'};
  else if(/\b(?:get|ask|find|call).{0,20}(?:someone|somebody|a person|staff).{0,20}(?:help|assist)?/i.test(t))command={action:'staff'};
  else if(/\b(?:sofas?|furniture|chairs?)\b/i.test(t)&&!facts.colourScheme)command={action:'facts'};
+ else if(/how much is|how much are|(?:what|which).{0,12}(?:colou?rs|sizes|options)|what are the dimensions|the dimensions|how long.{0,20}drop|longest.{0,20}hang|cheapest of these/i.test(t))command={action:'facts'};
  else if(/(?:minimum|maximum|min|max).{0,20}(?:drop|height|length)|how (?:wide|long|big)|(?:other|different).{0,10}(?:colou?rs|finishes)|why (?:that|this|it)|safe.{0,25}(?:shower|bath)|tell me about it/i.test(t))command={action:'facts',...(screenPositions(t).length?{position:screenPositions(t)[0]}:{})};
  else if(/\b(?:waterproof|weatherproof|dimmable|in stock|IP rating)\b|can i (?:get|have|buy) (?:it|them|this|that) today/i.test(t))command={action:'facts'};
  else if(/\btoo long|anything shorter/i.test(t))command={action:'shorter'};
@@ -40,6 +47,7 @@ export function localRequest(text,context={}) {
  else if(/\b(?:cheapest|lowest.price)\b/i.test(t))command={action:'recommend',query:'cheapest light'};
  else if(/\bcheaper\b/i.test(t))command={action:'cheaper'};
  else if(/\b(?:show|browse|explore|back to|go back to|now) (?:me )?(?:the )?(?:all )?(?:pendants|chandeliers|wall lights|ceiling lights|table lamps|floor lamps)\b/i.test(t))command={action:'browse',category:t.match(/pendants|chandeliers|wall lights|ceiling lights|table lamps|floor lamps/i)[0]};
+ else if(/\b(?:the |that )?last one\b/i.test(t))command={action:'product',position:context.displayed?.length||context.picks?.length||context.products?.length||context.cards?.length};
  else if(/\b(?:that|the) middle one\b/i.test(t))command={action:'product',...(context.displayed?.length===3?{position:2}:{})};
  else if(screenPositions(t).length&&(/show|open|tell|see|number|option|card|item|one/i.test(t)||/^\d{1,2}[.!?]*$/.test(t)))command={action:'product',position:screenPositions(t)[0]};
  else if(/^(?:the )?(?:first|second|third)(?: one| light)?[.!?\s]*$/i.test(t))command={action:'product',position:{first:1,second:2,third:3}[t.match(/first|second|third/i)[0].toLowerCase()]};

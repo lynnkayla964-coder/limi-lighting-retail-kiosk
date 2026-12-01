@@ -6,10 +6,10 @@ export class FitPlan{
  show(args={}, {allowCustomDrop=false}={}){
   const id=args.productId||this.adviser.visible.length===1&&this.adviser.visible[0].id,p=this.adviser.products.find(p=>p.id===id);
   if(!p)return{clarification:'Which light would you like to check?'};
-  if(['Wall lights','Floor lamps','Table lamps','LED bulbs'].includes(p.category)||p.kioskEligible===false)return{clarification:'This is not a ceiling-suspended fitting. Its body dimensions and mounting position need checking instead.'};
+  if(p.kioskEligible===false)return{clarification:'This is not a ceiling-suspended fitting. Its body dimensions and mounting position need checking instead.'};
   const selectedId=args.variantId||this.adviser.selected?.get(id)||this.adviser.visible.find(p=>p.id===id)?.variantId,options=this.adviser.variants.filter(v=>v.id===id);
   const v=selectedId?options.find(v=>v.variantId===selectedId):options[0];
-  if(v?.mounting&&v.mounting!=='ceiling')return{clarification:'This option is not a ceiling-suspended fitting. Its body dimensions and mounting position need checking instead.'};
+  if(v?.mounting&&v.mounting!=='ceiling'||!v?.mounting&&['Wall lights','Floor lamps','Table lamps','LED bulbs'].includes(p.category))return{clarification:'This option is not a ceiling-suspended fitting. Its body dimensions and mounting position need checking instead.'};
   if(!v)return{clarification:'Which listed size or option would you like to check?'};
   if(!selectedId&&new Set(options.map(v=>v.minInstalledDropCm)).size>1)return{clarification:'Which size would you like to check? The listed minimum drop differs by size.'};
   const ceiling=args.ceilingCm??this.adviser.constraints.ceilingHeightCm??null;

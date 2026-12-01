@@ -1,3 +1,78 @@
+# ROUND 6 — final local prototype and acceptance evidence
+
+**Full run, unchanged 501-customer fixture:** 501 customers / 1,192 real voice-socket turns, four concurrent sessions. **483/501 raw clean (96.4%); median 2,065 ms; p90 3,617 ms; zero timeouts, service errors, internal prompt markers or unrated bathroom/outdoor results.** Native read-only speech recovery was used 85 times. The full raw evidence is `work/round6-acceptance-live-results.json`.
+
+Critical groups: A 60/60, G 20/20, I 30/30, O 20/20. N is **23/30 raw**, but all seven flags are the budget acknowledgements explicitly allowed in the Round 5 note, followed by room/colour/style questions—not requests for a budget. All 30 N product lists pass finish/type/room/price checks. Under that stated exception, N meets the 90% requirement. N29 also repeated its colour question, so it remains a genuine wording issue rather than being called fully clean. The original fixture and headline raw score have not been changed; the CLI's strict raw N gate therefore returns nonzero and requires this review.
+
+Other raw flags include two dimensions taken from actual size-option labels (D10/D19, also explicitly allowed in the note), four height acknowledgements followed by colour questions (not requests to repeat the height), and a reasonable clarification of gibberish. Three genuine partial numeric read-outs (D45/J10/Q02) now trigger a bounded, same-model read-only repair if a required price/measurement is missing. Those three passed their focused live recheck: 3/3 customers, 7 turns, no markers/timeouts. Evidence: `work/round6-values-retest.json`. Do not relabel the original full run as 100% based on this follow-up.
+
+## Outage and voice reliability
+
+Google sign-in was valid. The old adapter assumed gcloud returned a newly minted token and cached it beyond its actual expiry; provider logs showed 401/invalid-credential failures. It now reads the real credential expiry with a safety margin. US endpoints separately returned resource-exhaustion errors; the prototype now uses the same Native Live 2.5 Kore model/voice in europe-west4. No new login or service tier was needed.
+
+Native dialogue remains the default. The extra text-model rewrite was removed. Known prices, quantities, options and measurements are answered from local records. A silent or numerically incomplete reply can use one tool-free read-out **with the same Native model and Kore voice**, without repeating business actions. An injected dropped-request test produced audible/transcribed speech and exactly one product-open event. This is not the experimental separated ASR/reasoning/3.8-TTS mode.
+
+The adapter honours the independent transcript-finished and model-turn-complete signals, including top-level transcription messages. A trace of back-to-back price/options/dimensions requests was checked. Native tool calls arriving while the screen is being prepared now await its actual confirmation instead of receiving a dead-end “wait” response. The recorded-PCM journey passed: local Hey LIMI detection, living-room request, complete brief, open first light, explicit fit view, different-light/home, staff handoff. Evidence: `work/round6-release-pcm.json`; this is distinct from a real hardware/visual acceptance check.
+
+## S1–S14 changes
+
+All stated colours and wall-light phrasing use hard, source-backed variant filters. Type/finish corrections rerun retrieval. Person, phone and reset/goodbye aliases drive actual UI events; photo sharing from a phone remains distinct from sending a shortlist to one. Bathroom/outdoor synonyms enforce IP/source rules. Height survives style refinements; uncertain height-adjustable mixed families are excluded from low-ceiling suggestions. Crystal/name exclusions persist through more results. Exact and derived variant names remain searchable; unavailable named sizes are inspectable rather than silently replaced. Options use real axes. Last ordinals use sent order. Names/categories/prices/photos follow selected mounting variants. Cheaper preserves the brief and moves to a comparable lower price band.
+
+Empty products are a valid confirmed state and clear the frontend. Main.jsx changes are event/state logic only, with no CSS or JSX layout changes. Typed audit sockets do not suspend the physical wake listener. The catalogue remains the public snapshot: 381 products, 187 lighting families, 1,940 original gallery files; missing or ambiguous dimensions remain explicit, including Meca Small and the unmapped Maddison size.
+
+## Reproduction
+
+`npm run audit:voice` runs the unchanged fixture over the local API with a screen-acknowledgement emulator. It makes live calls using synthetic inputs and is not part of `npm test`. It reports raw results plus explicit marker/timing metrics. `AUDIT_IDS=D45,J10,Q02 npm run audit:voice` runs the numeric repair checks. `work/claude-audit500.js` is unchanged; its versioned copy is `test/fixtures/shopper-scenarios.js`. See the strict raw-gate caveat above. Automated tests, production build and local browser readiness were checked; Claude's independent audit remains separate.
+
+Ready for Claude audit.
+
+---
+
+# ROUND 5 — 500-scenario automated audit of build 8e87a86 (Claude, 1 Dec 13:58–14:55)
+
+**How:** 501 generated customers / 1,192 turns over the real /api/voice socket, 4 at a time, every turn checked by code against catalogue.json (script: `work/claude-audit500.js`, paste into the kiosk page console; `__A.run(4)` then `__A.sum()`). 468 completed; the last 33 could not connect because **the adviser went down at ~14:55 (voice closes at once, /api/chat 502)** — expired Google sign-in or quota, please check first.
+**Score: 305 of 468 customers fully clean (65%).** Replies are now natural and grounded — big step up from round 4. Median reply 8.6 s (was ~4 s), 31 turns hit "That reply took longer than expected" (some of that is my 4 parallel sessions).
+
+| Group | What it tests | Clean |
+|---|---|---|
+| J | "how much would N cost" | 15/15 |
+| P | save two / remove one / shortlist / back | 7/7 |
+| K | off-topic, rude, gibberish, other languages, policies | 39/40 |
+| C | type under £N | 20/24 |
+| L | style + room, then "the third one" | 40/48 |
+| F | open by number, save it, shortlist | 24/30 |
+| B | "nothing black/gold/brass/chrome/crystal" | 31/40 |
+| D | named product: price, options, dimensions | 42/60 |
+| E | min / max drop, fit | 6/9 |
+| A | finish + type ("brass wall lights") | 33/60 |
+| G | bathroom / outdoor safety | 11/20 |
+| H | low and high ceilings | 9/20 |
+| I | staff / phone / start again / goodbye phrasings | 8/30 |
+| N | finish + type + room + price in one sentence | 8/30 |
+| O | "actually X instead", then "make it brass" | 1/20 |
+
+## Fix list (each line = a failing family, with one repro)
+S1. **Finish still not a hard filter (A 27 fails, N 22).** Works for brass/chrome ceiling now; fails for black, white, grey, gold, bronze and for ALL wall lights. "Show me black pendants" → Altair [Brown Oxide], Cros [Smoked], Fred [Brass / Smoke Fade]. "Show me brass wall lights" → Velisse [Black], Clarity [Chrome]. When nothing matches it says so honestly ("we don't have white wall lights") but still fills the screen with 8–10 non-matching lights — show only matches, or none.
+S2. **Corrections lose the list (O 19/20).** "Show me wall lights" → "Actually I want ceiling lights instead" → still wall lights + "Which room…?". Then "Make it brass" → "Which specific fitting would you like in brass?" with no new list. A type change or finish change must re-run the search and send products.
+S3. **Staff handoff phrasing (I).** Only "Get a member of staff" / "Get someone to help me" work. "Can I speak to someone?", "Is there anyone who works here?", "Call an assistant please", "Staff please" → "I'm right here to help you". "I want to talk to a human" → says it will connect, sends no ui:staff. "Can somebody come over?" → "We don't offer in-home visits". Any request for a person = ui:staff, always.
+S4. **Phone handoff phrasing (I).** "Send it to my phone" works. "Text me the list", "Email me my shortlist", "Put it on my mobile", "Give me a QR code", "How do I take this home with me?" → "I can't send…/cannot generate a QR code". All of these = ui:phone (the QR screen exists).
+S5. **Reset / goodbye phrasing (I).** "Start over", "Clear everything", "New search from scratch", "Forget all that" → says "Cleared" but sends no ui:reset (screen keeps the old lights). "That's all, thank you", "I am done, cheers", "No thanks, I am leaving" → polite goodbye, no reset.
+S6. **Bathroom / outdoor (G 9 fails).** Words are now careful ("only the Wisp lists IP44") but the screen still shows 10 un-rated lights (Colorado, Lucian, Fred, Cros). "Shower room lighting" → "Which room are you lighting?". Outdoor phrasings other than "outdoor" ("patio", "decking", "driveway", "gazebo", "front porch") show un-rated indoor lights. Screen must show only ipRating products.
+S7. **Low ceiling (H).** 2.1–2.3 m requests still include Astoria Pendant, Jasper Chandelier Eight Ring, AeroHalo Double Ring, Blaton Pendant. After "Something modern" the height constraint is dropped. High-ceiling statement requests include flush Boreal Rectangle; "Which one would you recommend?" → "which room are you lighting?" (room given one turn earlier).
+S8. **"Nothing crystal please" (B).** Says "Noted, no crystal" but sends no new products (old list with crystal stays up); "Show me more" then shows Monaco Chandelier – Crystal, Draven Square Crystal Pendant, Crystal Ring Chandelier. Exclusions must match product NAME as well as variant, and persist. Also "Nothing brass" kept "Lyra Brass Crystal Pendant".
+S9. **Known products "not in our catalogue" (D).** "Show me the Novella Pearl Black LED Lamps", "…Crystal Orb – Semi-Flush", "…Alton Smoke Ripple Bubble Glass Adjustable Single Pendant" → "I don't have records for…". All three are in catalogue.json. Name lookup must tolerate dashes / long names.
+S10. **Options answered wrong (D).** Kellen Pendant – Cluster: variants are Round 60cm / Linear 80cm; reply offered "black and brass, or black and chrome" (round 4 build) / omitted the options. Selene 3-ring: "only in polished chrome, in this 80cm 3-ring" but a 2-ring (60cm) exists. List every variant option, nothing else.
+S11. **"The last one" (F).** "Tell me about the last one" → no reply / timeout every time (F06, F12, F18…), then "Save it" → "Which light?".
+S12. **Catalogue data:** ~12 products named "… Table Lamp" sit in category "Floor lamps" (Kare, Ebony, Carina, Jovi, Elis, Clarity Table Lamp – Gold…), and "Rowan Chandelier – Bubble Brass [Floor Lamp]" / "Zena Chandelier [Wall Light]" cross types. Category should follow the variant/product type, and cards should show the right name.
+S13. **Speed.** Median 8.6 s, p90 12 s, 31 hard timeouts. Round 4 was ~4 s. A shop customer will not wait 9 s per answer; "how much is it?" for an open light should not need a model round-trip.
+S14. "Bronze pendants" → "couldn't find any" (some exist as Painted Bronze variants); "floor lamps under 200" → none (check).
+(Not counted as fails: my checker flagged "within your budget" wording and some dimension answers taken from variant titles — both fine.)
+
+## Acceptance for round 6
+Same 501 → at least 95% clean, groups A, G, I, N, O each ≥ 90%, median reply ≤ 5 s, zero un-rated lights on a bathroom/outdoor screen.
+
+---
+
 # Round 5 backend ready for Claude audit
 
 The live kiosk keeps Native Live 2.5 Kore and Claude's UI. Explicit finish is now a hard, source-backed variant filter across search, show, more and cheaper. Bathroom requests show only IP-rated records; an IP rating never approves a shower location. Cheaper retains category/finish and targets 50–90% of the reference price. Ranking now considers source-listed scale/drop, style, simplicity and warm/gentle-light preferences.
