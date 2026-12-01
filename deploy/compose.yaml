@@ -1,0 +1,27 @@
+name: limi-lighting-kiosk
+services:
+  kiosk:
+    image: limi-lighting-kiosk:${RELEASE:?Set RELEASE to the deployed Git commit}
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    env_file:
+      - ${KIOSK_ENV_FILE:-/etc/limi-lighting-kiosk/kiosk.env}
+    environment:
+      # Required by the app to bind only to the host loopback interface.
+      LIMI_TV_ORIGIN: ${LIMI_TV_ORIGIN:?Set the intended private HTTPS origin}
+      LIMI_VERTEX_AUTH: adc
+    network_mode: host
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+    labels:
+      limi.owner: limi-lighting-kiosk/private-pilot
+    volumes:
+      - type: bind
+        source: ${KIOSK_VERTEX_DIR:-/etc/limi-lighting-kiosk/vertex}
+        target: /run/vertex
+        read_only: true
+        bind:
+          create_host_path: false

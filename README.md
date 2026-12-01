@@ -4,6 +4,8 @@ Work-in-progress customer-side showroom prototype. Voice starts with **Hey LIMI*
 
 **Round 6: 483/501 raw clean (96.4%), 2.07-second median, no timeouts or internal markers. Budget-acknowledgement false positives require the review recorded in AUDIT-FLOW.md. Independent and physical kiosk acceptance remain separate; this is not a production release.** See [HANDOFF.md](HANDOFF.md) and [KNOWN-ISSUES.md](KNOWN-ISSUES.md).
 
+The [LG TV pilot setup](LG-TV.md) covers the separate LIMI Lux mode.
+
 ## Run locally
 
 Requirements: Node.js 22+ (tested on 26), Python 3.12 recommended, Google Cloud CLI, and an approved Google Cloud project with Vertex AI access for the models below.
