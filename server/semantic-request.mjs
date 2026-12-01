@@ -1,4 +1,5 @@
 import {localRequest} from './request-intent.mjs';
+import {screenPositions} from './screen-reference.mjs';
 
 const actions=new Set('recommend product finish cheaper fit adjustFit save unsave shortlist picks browse home close phone staff photo scroll reset goodbye compare compareProducts answer facts cost narrow previous storeHours shorter recordMeasurement more'.split(' '));
 const strings=new Set('room use heightType placement finish shape style productType environment profile scale colourScheme lightingTone brightnessPreference'.split(' '));
@@ -12,7 +13,7 @@ const quoteIn=(text,quote)=>typeof quote==='string'&&quote.trim().length>0&&text
 // a keyword recogniser found part of the sentence. It must not hide the rest.
 export function fastRequest(text,context={}){
  const local=localRequest(text,context);if(!local)return null;
- const action=local.command.action;if(['picks','home','shortlist','close'].includes(action))return local;
+ const action=local.command.action;if(action==='recommend'&&/\bwhich\b.{0,35}\brecommend\b/i.test(text))return local;if(['picks','home','shortlist','close'].includes(action))return local;
  const bare=text.toLowerCase().replace(/[.!?]/g,'').replace(/^(?:show me|show|browse|explore)\s+/,'').replace(/\s+please$/,'').trim();
  if(/^(?:(?:antique|brushed|polished|satin|matt|dark|light) )?(?:(?:brass|gold|chrome|black|white|bronze|silver|nickel|copper|grey|gray) )?(?:ceiling lights|wall lights|table lamps|floor lamps|pendants|chandeliers)$/.test(bare))return local;
  if(action==='facts'&&/IP\s*rat|waterproof|weatherproof/i.test(text)&&!context.selectedProductId&&!/\b(?:this|that|it|these|they)\b/i.test(text))return null;
@@ -38,9 +39,11 @@ export function validateInterpretation(value,text,context={}){
  for(const key of ['position','quantity','amountCm'])if(Number.isFinite(raw[key])&&raw[key]>0&&raw[key]<=100)command[key]=raw[key];
  for(const key of ['positions','variantIds'])if(Array.isArray(raw[key]))command[key]=raw[key].slice(0,3);
  if(raw.reference==='last'){const cards=context.displayed||context.products||context.picks||[];command.position=cards.length||undefined;}
+ const localFinish=context.selectedProductId||context.productId||command.position||command.productId||screenPositions(text).length;
+ if(baseline.fixtureFinishRequest&&baseline.finish&&!baseline.paletteAnswer){facts.finish=baseline.finish;evidence.finish=baseline.finish;if(command.action==='finish')command.finish=baseline.finish;}
  if((facts.requiresIpRating||baseline.requiresIpRating)&&!context.selectedProductId&&['facts','answer','recommend','browse'].includes(command.action))command.action='recommend';
  if(facts.ceilingHeightCm&&!context.constraints?.productType&&!facts.productType){facts.productType='ceiling lights';evidence.productType=evidence.ceilingHeightCm;}
- if(command.action==='finish'&&!context.selectedProductId&&!context.productId){command.action='recommend';if(command.finish&&!facts.finish&&quoteIn(text,command.finish)){facts.finish=command.finish;evidence.finish=command.finish;}}
+ if(command.action==='finish'&&!localFinish){command.action='recommend';if(command.finish&&!facts.finish&&quoteIn(text,command.finish)){facts.finish=command.finish;evidence.finish=command.finish;}}
  if(['narrow','answer','browse','recommend'].includes(command.action)&&[...strings,...numbers,...arrays].some(k=>facts[k]!==undefined))command.action='recommend';
  if(facts.finish&&command.action==='recommend')facts.globalFinishAnswer=true;
  if(command.action==='recommend'&&(facts.finish||facts.excludedFinishes||facts.excludedMaterials||facts.productType))facts.requestRefinement=true;
