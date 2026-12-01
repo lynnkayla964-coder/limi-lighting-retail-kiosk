@@ -22,7 +22,7 @@ export class FitPlan{
   const placement=args.placement||this.adviser.constraints.placement||'room';
   if(!['room','table','walkway'].includes(placement))return{error:'Unknown placement.'};
   const table=args.tableHeightCm??this.adviser.constraints.tableHeightCm??null;
-  if(placement==='table'&&(!Number.isFinite(table)||table<=0))return this.missing({...request,ceilingCm:ceiling,placement},'tableHeightCm','What is the actual height of the dining table or island, in centimetres? I will not assume a standard height.');
+  if(placement==='table'&&(!Number.isFinite(table)||table<=0))return this.missing({...request,ceilingCm:ceiling,placement},'tableHeightCm','Roughly how high is your table or island?');
   if(placement==='table'&&drop!=null&&ceiling-drop<=table)return{clarification:'That drop reaches the table surface. Choose a higher permitted position.'};
   const heightType=args.heightType||(ceiling===this.adviser.constraints.ceilingHeightCm?this.adviser.constraints.heightType:'known')||'known';
   this.adviser.constraints={...this.adviser.constraints,ceilingHeightCm:ceiling,heightType,placement,...(table!=null?{tableHeightCm:table}:{})};

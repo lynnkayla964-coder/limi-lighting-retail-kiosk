@@ -1,18 +1,32 @@
-# Fix round — 1 December (Codex)
+# ROUND 2 — audit of commit ef1df74 (Claude, 1 Dec 10:45)
+How tested: /api/voice text turns, and my harness now behaves like the kiosk: it applies products/ui events and sends {type:'screen', requestId, snapshot, visibleIds} about 700 ms after each one. Same 6 scenarios as round 1.
 
-The outage reported below was expired gcloud authentication; the user renewed the existing account. Both Vertex text and original Native Live Kore connections were verified afterward. The previous audit remains intact below as the independent re-test checklist.
+## Still critical: the conversation dies
+R1. "That reply took too long. Please say Hey LIMI to reconnect and continue." fired in 4 of the first 4 scenarios, and after it the session answers nothing more.
+  - Hallway: first turn "something for a hallway with a low ceiling, about 2.2 metres" -> error at 11.5 s, no reply, no products.
+  - Bathroom: first turn "Do you have anything for a bathroom?" -> error at 12.0 s.
+  - Dining: turn 8 "Save the first one" -> the save ui event arrived, then the error at 12.3 s.
+  First-recommendation turns were 8-12 s before this guard existed, so a ~10 s cut-off kills normal turns. Fix the slowness or raise the guard, and when a turn does time out keep the session alive: say one short line and keep listening. A shopper should never have to say the wake word again mid-conversation.
+R2. Internal instructions are spoken to the shopper when the screen ack is missing. Heard twice in the earlier run: "The screen did not confirm this update. Do not claim the new items are visible; ask the shopper to retry." Never send tool/guard text as speech. If the ack is late, say nothing about the screen.
+R3. One missing or late screen ack makes every later turn answer "I'm sorry, the screen didn't show those options. Could you try again?" even though products events were sent. A dropped ack must not poison the session: re-request the snapshot or trust the last sent state.
+R4. Loop: living-room scenario answered "Is this the main room light, or extra light for a particular area?" four turns running, to "Nothing gold", "Show me more" and "Go back to the previous ones". Never repeat the same question twice; if the shopper says something else, act on it.
 
-This branch shares validated application actions across chat, Native Live and experimental voice. Changes cover persistent negative preferences, exact variant/shape/mounting/price checks, fittings-only recommendations, computed cheapest, further unseen results, preserving picks under details, option comparison, selection-aware shortlist, actual-screen acknowledgements, explicit-only fit views, source minimum drop and parsed dimensions, real table measurements, and truthful staff references. No CSS or layout redesign was made.
+## Fixed since round 1 (confirmed)
+- "I don't want black" now re-runs the picks without black and says so.
+- No more light bulbs for "anything cheaper"; cheaper picks were chandeliers at or under 250 pounds.
+- Sofas: "We only offer lighting fittings" with no sofas on screen.
+- "Tell me about the second one" opens the right light and keeps the three picks.
+- Replies are short (13-24 words), no markdown.
+- Empty shortlist: says it is empty and stays put.
 
-Two reproduced voice failure causes were corrected: oversized catalogue exclusions exceeded the model context window, and a provider interruption erased the next request/deadline. Tool payloads are bounded, context compression is enabled, and failed/stalled turns have explicit recovery. Native Live stays the voice model; the experimental separated TTS mode remains opt-in. Application-confirmed screen changes are supplied back to Live for speech; numerical fit and staff confirmations use the validated reply.
+## Still wrong
+R5. Will it fit: "What is the actual height of the dining table or island, in centimetres? I will not assume a standard height." Wording is robotic, and no fit view opens. Open the fit view straight away with the ceiling height already given and placement 'table'; the drawing shows a 75 cm table labelled "standard height". Then ask once, in plain words, "Is your table about standard height?" Shoppers do not know their table height in centimetres.
+R6. "Raise it a little" repeated the same table-height question word for word.
+R7. With no budget given, first dining picks were 550-808 pounds and led with a Matt Black chandelier. Lead with mid-priced options.
+R8. Bathroom (earlier run): "Both lights are rated IP44 ... suitable for bathroom use, including near a shower" with nothing on screen. No products shown, and no safety verdict about showers.
+R9. `close` is sent before almost every products event even when nothing is open. Harmless but check it is not what delays the ack.
 
-Validation: 131 tests and production build pass. The chat scenario replay completed; 18 consecutive Native Live text-input turns all ended in done (roughly 1–11 seconds including generation). Browser inspection verified three loaded exact-option photos and the correct second-product modal while retaining all three picks. Recorded PCM additionally exercises the local Hey LIMI detector, Native Live transcription, source-minimum fit, lower, different-light navigation and staff handoff. These are synthetic tests; independent live-shopper acceptance remains for Claude to re-run. Table clearance intentionally requires the shopper's actual table height rather than silently assuming 75 cm.
-
----
-# READ FIRST — status on 1 Dec, 09:50 (Claude)
-0. The adviser is DOWN. On localhost:5173 both paths fail: /api/voice opens, sends error "Your lighting adviser could not connect...", and closes (code 1005). /api/chat returns 502 with the same message. Nothing reaches Vertex, so no scenario can run. Check the server log first. Likely causes: gcloud sign-in expired overnight, or the half-finished edit to server/providers/vertex.mjs from 20:02 (tool queue / drainTools). If Google needs a passkey, tell Kayla exactly what to click.
-1. The fix round stopped at 20:02 on 30 Nov: 12 files changed on fix/live-audit, nothing committed. Resume it.
-2. Fix everything below in this round, run tests, commit, restart the server, then say "ready for Claude audit" in chat.
+Say "ready for Claude audit" when R1-R4 are fixed and I will run it again.
 
 ---
 # Flow audit — round 1 (Claude, 30 Nov evening)
@@ -80,3 +94,11 @@ V17. Too long for speech: 44-67 words, three product names in one breath, always
 V18. First picks for a plain dining-table brief led with a £1,732 light. With no budget given, lead with mid-priced options and say the range.
 
 Speed seen: 2.5-9 s per turn; first recommendation turns are 8-9 s.
+
+## Codex follow-up — missing displayed items
+
+Results and associated UI changes now travel in one event. Search-only tools no longer suppress the actual display action. The browser retains a screen request through the entrance animation, reports only visible cards, retries a requested snapshot, and clears its request only after server acknowledgement. Failed acknowledgements no longer include proposed product facts or internal guard instructions in the spoken reply.
+
+The normal-turn deadline is now 20 seconds and recovers on the existing connection. Late output from an expired turn is fenced. A preference after the first discovery question is acted on rather than repeating the same question. Native audio sends a bounded pre-roll and real speech, ends the microphone stream before a clientContent confirmation, and does not interleave silence with that confirmation. Live Kore and CSS/layout are unchanged.
+
+Checks: 138 tests and build pass; a browser voice-connection replay showed three visible loaded photos and the matching screen acknowledgement; recorded microphone audio also produced three visible cards. The source-minimum fit/lower/home/staff PCM check completed all four turns with spoken replies after the stream handover correction. Independent shopper re-audit remains required.
