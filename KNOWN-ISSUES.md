@@ -1,6 +1,6 @@
 # Real-user audit backlog (30 November 2026)
 
-These are observed defects or explicitly identified feature gaps, not a claim that the baseline is fixed. Private recordings and background conversation are not included.
+Historical audit checklist. The 1 December fix branch addresses these cases; independent scenario acceptance is still pending. Private recordings and background conversation are not included.
 
 1. Recommendations can appear before purpose, style and placement are established.
 2. The brief's `use` field can contain a product category (chandelier/linear chandelier), rather than the activity or lighting purpose.

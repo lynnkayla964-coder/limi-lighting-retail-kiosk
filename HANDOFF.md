@@ -2,16 +2,16 @@
 
 ## Current status
 
-This baseline deliberately preserves the current working tree before audit fixes. The user asked for a public repo and a WhatsApp handoff first, then fixes. The original conversational Live Kore voice is restored as the default; budget questions are optional/customer-led. The catalogue import, phone transfer and test scaffolding exist, but real-user testing found substantial state/selection/UI mismatches.
+The pre-fix snapshot remains tagged `pre-audit-fixes-2026-11-30`. This branch contains the 1 December fixes and is ready for independent shopper-scenario review. The original Gemini Live 2.5 Kore model remains the default voice. No unsolicited budget questions.
 
-Do not describe this snapshot as ready to deploy to a store. See KNOWN-ISSUES.md for the live audit, and AUDIT-FLOW.md for a separate text-path QA report. The latter's initial description of the voice path is outdated: default voice is **VoiceSession / Gemini Live**, not GroundedVoiceSession.
+Chat and voice share AdviserBrain, AdviserActions, ScreenActions and FitPlan for validated selection/state. Native Live keeps conversational speech; explicit actions are applied by the application and then confirmed by the same Native Live voice. Fit numbers, missing measurements and staff statements use the validated reply. The experimental separated ASR/TTS mode remains opt-in.
 
 ## Setup and integration boundaries
 
 1. Follow README.md; provide your own approved project access and gcloud login. No credentials should be shared through the repo.
 2. Default service is port 5173. Use a separate port (for example `PORT=5174 npm start`) for experiments so an active shopper demo is not interrupted.
 3. The API accepts localhost for kiosk-only operations. Phone transfer uses scoped, single-use/expiring LAN URLs. Do not expose this prototype directly to the public internet.
-4. The default Live voice, `/api/chat`, and experimental grounded brain have differing decision paths. Unify validated state and actions **without changing the approved Live Kore voice or making replies scripted**.
+4. Keep the shared application controller authoritative. Do not change the approved Live Kore voice or replace its conversational delivery with the experimental TTS pipeline.
 5. Frontend layout/CSS is managed separately. Preserve class names, JSX layout and the voice contract; coordinate structural changes such as variant comparison with the frontend owner.
 
 ## Frontend contract
@@ -26,6 +26,6 @@ Do not describe this snapshot as ready to deploy to a store. See KNOWN-ISSUES.md
 
 Photo links: one upload, up to 10 minutes, local transfer then explicit/default prototype search using Google. Shortlist links: 30-minute snapshots. Staff action creates a retrievable local reference; it does **not** notify an external staff service. No checkout, order, reservation or till integration exists.
 
-## Fix priority
+## Independent audit priority
 
-First: one authoritative current screen/brief/variant state, negative constraints and shape/size enforcement. Then: accurate fit placement and dimensions, selection-preserving finish changes, genuinely new alternatives, and variant comparison. Preserve original Live voice, natural question-led discovery, and no unsolicited budget prompts.
+Re-run the original issues against the acknowledged screen/brief/variant state, negative constraints, shape/size enforcement, accurate fit placement and dimensions, selection-preserving finish changes, genuinely new alternatives, and variant comparison. Preserve original Live voice, natural question-led discovery, and no unsolicited budget prompts.

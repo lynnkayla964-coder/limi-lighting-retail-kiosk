@@ -2,7 +2,7 @@
 
 Work-in-progress customer-side showroom prototype. Voice starts with **Hey LIMI**; the kiosk is voice-operated, with phone QR upload, catalogue recommendations, product/finish selection, shortlist and a height/clearance illustration.
 
-**This is the current baseline before the real-user audit fixes. It is not a production release.** See [HANDOFF.md](HANDOFF.md) and [KNOWN-ISSUES.md](KNOWN-ISSUES.md).
+**This branch contains the 1 December audit fixes, pending Claude’s independent scenario re-run. It is not a production release.** See [HANDOFF.md](HANDOFF.md) and [KNOWN-ISSUES.md](KNOWN-ISSUES.md).
 
 ## Run locally
 
@@ -36,7 +36,7 @@ Google authentication uses the local `gcloud` account; set `GCLOUD_BIN` if neede
 
 Public TL Home snapshot: **381 public records, 896 variants, 1,940 gallery images**, including 187 lighting products. The administrative payment-link entry is hidden from shopper results. Catalogue descriptions, dimensions, options, availability and image provenance are retained in `public/catalogue.json` / `public/full-catalogue.json`.
 
-623 of 647 lighting variants have a verified specific photo mapping. The other 24 show an unavailable placeholder rather than another finish/size. These are dated public records, not live retailer inventory or installation certification. Catalogue copy and photographs originate from https://tlhome.co.uk/; source URLs remain with each record.
+623 of 647 lighting variants have a verified specific photo mapping. The other 24 show an unavailable placeholder on explicit inspection; default recommendations favour options with verified photos. These are dated public records, not live retailer inventory or installation certification. Catalogue copy and photographs originate from https://tlhome.co.uk/; source URLs remain with each record.
 
 `npm run catalogue` refreshes public pagination, source pages and images. Respect retailer rate limits; the importer retries and retains a local source cache under ignored `work/`.
 
@@ -47,7 +47,7 @@ npm test
 npm run build
 ```
 
-113 unit tests passed at the baseline handoff. Synthetic happy-path checks do **not** establish real-shopper acceptance; the live user audit exposed the failures listed in KNOWN-ISSUES.md. Use synthetic/public inputs for early testing. Real customer data must remain within LIMI's approved infrastructure; the current cloud prototype is not the sovereign production deployment.
+131 regression tests pass in this fix round. Synthetic happy-path checks do **not** establish real-shopper acceptance; the live user audit exposed the failures listed in KNOWN-ISSUES.md. Use synthetic/public inputs for early testing. Real customer data must remain within LIMI's approved infrastructure; the current cloud prototype is not the sovereign production deployment.
 
 ## Code map
 
