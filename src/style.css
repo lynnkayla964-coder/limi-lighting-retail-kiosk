@@ -516,7 +516,15 @@ main{position:relative}
 
 /* The C1 uses Chromium 79, which predates dynamic viewport units. */
 .limi-tv .shell { height: calc(100vh - 4.6rem); }
+.limi-tv .storelabel { display: block !important; }
 .limi-tv-preview .docked main { padding: 0; }
+.limi-tv-preview .docked .browse-scroll { scroll-snap-type: none; }
+.limi-tv-preview .view-catalogue.docked .intro { display: flex; }
+.limi-tv-preview .view-catalogue .searchline {
+  display: flex;
+  max-width: 34rem;
+  margin: 0 auto 1rem;
+}
 
 @supports not (aspect-ratio: 1 / 1) {
   .limi-tv .product-photo::before {
@@ -537,4 +545,9 @@ main{position:relative}
   }
 
   .limi-tv .detail-image { height: 23rem; }
+  .limi-tv .storelabel { margin-left: 1rem; }
+  .limi-tv .nav svg,
+  .limi-tv .reset svg,
+  .limi-tv .filter svg { margin-right: .45rem; }
+  .limi-tv .count { margin-left: .45rem; }
 }
