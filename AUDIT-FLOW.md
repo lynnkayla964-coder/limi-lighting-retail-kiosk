@@ -1,34 +1,58 @@
-# ROUND 2 — audit of commit ef1df74 (Claude, 1 Dec 10:45)
-How tested: /api/voice text turns, and my harness now behaves like the kiosk: it applies products/ui events and sends {type:'screen', requestId, snapshot, visibleIds} about 700 ms after each one. Same 6 scenarios as round 1.
+# Ready for Round 4 — server fixes and approved wide-result policy
 
-## Still critical: the conversation dies
-R1. "That reply took too long. Please say Hey LIMI to reconnect and continue." fired in 4 of the first 4 scenarios, and after it the session answers nothing more.
-  - Hallway: first turn "something for a hallway with a low ceiling, about 2.2 metres" -> error at 11.5 s, no reply, no products.
-  - Bathroom: first turn "Do you have anything for a bathroom?" -> error at 12.0 s.
-  - Dining: turn 8 "Save the first one" -> the save ui event arrived, then the error at 12.3 s.
-  First-recommendation turns were 8-12 s before this guard existed, so a ~10 s cut-off kills normal turns. Fix the slowness or raise the guard, and when a turn does time out keep the session alive: say one short line and keep listening. A shopper should never have to say the wake word again mid-conversation.
-R2. Internal instructions are spoken to the shopper when the screen ack is missing. Heard twice in the earlier run: "The screen did not confirm this update. Do not claim the new items are visible; ask the shopper to retry." Never send tool/guard text as speech. If the ack is late, say nothing about the screen.
-R3. One missing or late screen ack makes every later turn answer "I'm sorry, the screen didn't show those options. Could you try again?" even though products events were sent. A dropped ack must not poison the session: re-request the snapshot or trust the last sent state.
-R4. Loop: living-room scenario answered "Is this the main room light, or extra light for a particular area?" four turns running, to "Nothing gold", "Show me more" and "Go back to the previous ones". Never repeat the same question twice; if the shopper says something else, act on it.
+T1–T12 and N1–N8/N10 have regression coverage. Canonical facts no longer get overwritten by late extraction; complete briefs show picks immediately. Product type and exclusions persist; low-ceiling and stairwell requests use appropriate source-listed mounting/drop data. Fit opens with the known ceiling and a labelled 75 cm reference table, never a measured table fact. Actual measurements replace the reference. Previous sets, quantity multiplication, wide-list ordinals, separate-product comparison, multi-save/removal truth and goodbye-after-speech reset are application-owned.
 
-## Fixed since round 1 (confirmed)
-- "I don't want black" now re-runs the picks without black and says so.
-- No more light bulbs for "anything cheaper"; cheaper picks were chandeliers at or under 250 pounds.
-- Sofas: "We only offer lighting fittings" with no sofas on screen.
-- "Tell me about the second one" opens the right light and keeps the three picks.
-- Replies are short (13-24 words), no markdown.
-- Empty shortlist: says it is empty and stays put.
+The approved new result policy is active: broad searches 15–20 when available, refinements 6–8, explicit best-three requests 3. Scarce categories return only genuine matching options. Wide numbering follows the sent list, independently of moving rows or viewport samples. There is one verified black floor-lamp family in this snapshot; other mounts are filtered out.
 
-## Still wrong
-R5. Will it fit: "What is the actual height of the dining table or island, in centimetres? I will not assume a standard height." Wording is robotic, and no fit view opens. Open the fit view straight away with the ceiling height already given and placement 'table'; the drawing shows a 75 cm table labelled "standard height". Then ask once, in plain words, "Is your table about standard height?" Shoppers do not know their table height in centimetres.
-R6. "Raise it a little" repeated the same table-height question word for word.
-R7. With no budget given, first dining picks were 550-808 pounds and led with a Matt Black chandelier. Lead with mid-priced options.
-R8. Bathroom (earlier run): "Both lights are rated IP44 ... suitable for bathroom use, including near a shower" with nothing on screen. No products shown, and no safety verdict about showers.
-R9. `close` is sent before almost every products event even when nothing is open. Harmless but check it is not what delays the ack.
+Validation: 172 tests and build pass. The earlier 51-turn live socket check covered all ten customers; a further 15 live turns checked the new wide policy, number twelve, narrowing, floor filtering and reference fit. Browser inspection confirmed 20 real cards, 20 loaded photos and the twelfth option’s exact modal image. HTTP checks also passed 20 → 8 → 3 → previous 8 using an ephemeral same-origin session, with reset/expiry isolation tested. Original Live Kore remains the default. The approved frontend changes are Claude’s; Codex has not changed their markup or styling in this round.
 
-Say "ready for Claude audit" when R1-R4 are fixed and I will run it again.
+N9: opening hours are configurable via STORE_HOURS_JSON / STORE_TIME_ZONE. No hours have been guessed; confirmed store hours are still needed. Until configured, the adviser truthfully directs the shopper to staff.
+
+Please re-run A–J on the rebuilt normal voice-only page. Farewell/reset UI events wait until queued speech has finished; socket harnesses should wait for the reset after done.
 
 ---
+
+# ROUND 3 — audit of the build live at 12:00, 1 Dec (after 6714342) — Claude
+
+How tested: real /api/voice socket, typed turns, harness emulates the kiosk and sends screen snapshots. 6 customers, 33 turns.
+
+## Now good (keep)
+- No timeouts, no leaked internal text, no dead sessions. Replies 4–6 s, 10–23 words.
+- "I don't want black" applied. "Tell me about the second one" opens the right light and keeps the picks.
+- Save / shortlist / phone QR / staff reference / scroll / close / browse wall lights / start again all work.
+- "Cheapest light" → Emery £60. Correct.
+
+## Still failing (priority order)
+T1. **Forgets what the customer already said.** Ceiling height given in turn 1 (2.4 m dining, 2.7 m bedroom) is asked for again 1–3 turns later. Same in E ("What is your ceiling height?" twice). Anything in the brief must never be re-asked.
+T2. **"Will it fit over my table?" never opens the fit view.** Asks ceiling height (already known). "Raise it a little" → asks table height. Expected: open fit with known ceiling + standard 75 cm table, say the gap, let "raise/lower" adjust.
+T3. **First message with room + type + height gets no lights.** "Hallway, low ceiling about 2.2 m" and "Bedroom ceiling light, 2.7 m" both answer only "What would you like the lighting to do in that room?". That is enough to show 3 picks straight away.
+T4. **Low ceiling ignored.** Hallway 2.2 m + "under 150 pounds" → three WALL lights (one black). Expected flush / semi-flush ceiling lights that suit 2.2 m, under £150.
+T5. **Wrong product type after a filter.** Living room: "Nothing gold" → three table lamps. "Show me more" → a wall light + antique BRASS pendants (gold-ish, just excluded). Filters must keep the same type and stay excluded on later turns.
+T6. **"Go back to the previous ones" shows a new set** (Mira, Brooklyn, Bella) not the previous three (Darci, Mira, Camden). Keep a history stack of shown sets.
+T7. **"How much would three cost?" → "How much would you like to spend on three pendants?"** Wrong, and it is a budget question (Kayla's rule: never ask budget). Expected: 3 × the open/first light's price, said out loud.
+T8. **"Save that one" after discussing "the third one" asks which.** Last-discussed light must resolve "that one".
+T9. **Changing room keeps nothing sensible.** "Actually it's for the living room" → 2 wall lights + a £800 black chandelier, although the ask was a ceiling light.
+T10. First picks still lead with the dearest (dining: £550–808, black first). Lead with a mid-price spread.
+T11. Wording: "Ready for a new customer." is said TO the customer on reset — say "No problem, let's start again." "Do you sell sofas?" → "Would you like some help with choosing a sofa" reads wrong; waiting on Kayla for what to say (TL Home does sell sofas).
+T12. "I'm just browsing" does not open browse.
+
+## Round 3b — four NEW customers (12:12, same build). 26 turns.
+N1. **Speaks lights that are not on screen (worst one).** Unsure customer: "The lounge… quite dark" → "Something modern, not too fancy" → "I've displayed three modern options: AeroHalo, Vortex, Crystal Ring" but NO products event, screen stays home/0 cards. Next 3 turns ("that middle one", "is it dimmable", "can I get it today") all → "which one?". Never name a light unless the products event went out and the screen confirmed.
+N2. **"Didn't catch that" on plain sentences:** "Something big and dramatic", "Get someone to help me" (staff handoff must ALWAYS work), "Are they waterproof?".
+N3. **5 m stairwell → small flush ceiling lights.** Expected long-drop pendants / chandeliers. Then "Too long, anything shorter?" gets a confused answer about the flush light.
+N4. **"Compare the first and the second one" → two colours of the FIRST light.** Must use the two cards in positions 1 and 2.
+N5. **Outdoor: "Outdoor lights for my garden wall" → indoor wall lights with no IP rating, offered as garden options.** Only show lights with an outdoor/IP rating; if none, say so and offer staff. (It did answer honestly when asked the IP rating — good.)
+N6. **Colour filter collapses the list:** "Show me floor lamps" (8) → "Black ones only" → 1 lamp. "Now table lamps instead" → 1 (and it's the same product family). "Go back to the floor lamps" → 2 cards, one is a TABLE lamp.
+N7. **Shortlist truth:** "Save the first and the third" → asks which (should save the first, say there is no third; support two at once). "Remove the first one from my shortlist" → "Removed" although nothing was saved.
+N8. **Goodbye:** "Thanks, bye" → repeats the stock/hours line. Expected a short goodbye, then reset to attract.
+N9. "What time do you close?" → can't say. Need opening hours in config (asking Kayla).
+N10. Still asks "What would you like the lighting to do in that room?" right after the customer said "it's quite dark in there".
+
+## Acceptance for round 4
+Re-run all 10 customers (A–J): zero re-asked facts, fit view opens on "will it fit", every filter turn keeps type + all earlier exclusions, "previous ones" restores the exact set, no budget questions.
+
+---
+
 # Flow audit — round 1 (Claude, 30 Nov evening)
 
 How tested: real server on localhost:5173, one continuous dining-room conversation through /api/chat with the same payload the app sends (history, context.products, saved, screen, brief, constraints). I will re-run this plus ~15 more shopper scenarios after every fix round, on BOTH paths (/api/chat and the /api/voice brain via {type:'text'}).

@@ -1,6 +1,6 @@
 import{calculateFit}from'../shared/fit.mjs';
 export class FitPlan{
- constructor(adviser){this.adviser=adviser;this.current=null;this.pending=null;}
+ constructor(adviser){this.adviser=adviser;this.current=null;this.pending=null;this.referenceAsked=false;}
  missing(args,key,clarification){this.current=null;this.pending={...args,needsMeasurement:key};return{pending:true,needsMeasurement:key,clarification,events:[{type:'ui',action:'close'},{type:'ui',action:'product',productId:args.productId,variantId:args.variantId}],displayedNumbers:null};}
  show(args={}, {allowCustomDrop=false}={}){
   const id=args.productId||this.adviser.visible.length===1&&this.adviser.visible[0].id,p=this.adviser.products.find(p=>p.id===id);
@@ -22,14 +22,14 @@ export class FitPlan{
   const placement=args.placement||this.adviser.constraints.placement||'room';
   if(!['room','table','walkway'].includes(placement))return{error:'Unknown placement.'};
   const table=args.tableHeightCm??this.adviser.constraints.tableHeightCm??null;
-  if(placement==='table'&&(!Number.isFinite(table)||table<=0))return this.missing({...request,ceilingCm:ceiling,placement},'tableHeightCm','Roughly how high is your table or island?');
-  if(placement==='table'&&drop!=null&&ceiling-drop<=table)return{clarification:'That drop reaches the table surface. Choose a higher permitted position.'};
+  const referenceTable=placement==='table'&&table==null?75:null;const illustratedTable=table??referenceTable;
+  if(placement==='table'&&drop!=null&&ceiling-drop<=illustratedTable)return{clarification:'That drop reaches the table surface. Choose a higher permitted position.'};
   const heightType=args.heightType||(ceiling===this.adviser.constraints.ceilingHeightCm?this.adviser.constraints.heightType:'known')||'known';
   this.adviser.constraints={...this.adviser.constraints,ceilingHeightCm:ceiling,heightType,placement,...(table!=null?{tableHeightCm:table}:{})};
-  const metrics={minDropCm:v.minInstalledDropCm,maxDropCm:v.maxInstalledDropCm,heightCm:v.bodyHeightCm,widthCm:v.widthCm,lengthCm:v.lengthCm,depthCm:v.depthCm,spanCm:v.sideWidthCm,fixedMount:v.fixedMount};
-  const fit={productId:id,variantId:v.variantId,variantTitle:v.variant,price:v.price,ceilingCm:ceiling,dropCm:drop,placement,heightType,tableHeightCm:table,tableHeightType:this.adviser.constraints.tableHeightType||'known',metrics};
+  const metrics={minDropCm:v.minInstalledDropCm,maxDropCm:v.maxInstalledDropCm,heightCm:v.bodyHeightCm,widthCm:v.widthCm,lengthCm:v.lengthCm,depthCm:v.depthCm,spanCm:v.sideWidthCm,fixedMount:v.fixedMount,...(referenceTable?{referenceTableHeightCm:referenceTable}:{})};
+  const fit={productId:id,variantId:v.variantId,variantTitle:v.variant,price:v.price,ceilingCm:ceiling,dropCm:drop,placement,heightType,tableHeightCm:table,tableHeightType:referenceTable?'reference':this.adviser.constraints.tableHeightType||'known',metrics};
   const computed=calculateFit(fit);this.current=fit;this.pending=null;
   return{events:[{type:'ui',action:'close'},{type:'ui',action:'fit',...fit}],displayedNumbers:{...computed.displayedNumbers,priceGBP:v.price},assumptions:computed.assumptions,minimumInstalledDropCm:v.minInstalledDropCm,evidence:v.dropEvidence,verdict:'Height illustration only. Installation suitability and other dimensions are not certified.'};
  }
- adjust({direction,amountCm,to}={}){if(!this.current)return{clarification:this.pending?.needsMeasurement==='tableHeightCm'?'What is the actual table height in centimetres?':'Which fitting and ceiling height would you like to check first?'};const min=this.current.metrics.minDropCm,max=this.current.metrics.maxDropCm;let drop;if(to==='minimum')drop=min;else if(to==='maximum')drop=max;else{if(!['raise','lower'].includes(direction)||!Number.isFinite(amountCm)||amountCm<=0)return{clarification:'By how many centimetres would you like to raise or lower it?'};if(this.current.dropCm==null)return{clarification:'The current installed drop is not confirmed.'};drop=this.current.dropCm+(direction==='raise'?-amountCm:amountCm);}if(drop==null)return{clarification:'That permitted adjustment limit is not listed.'};return this.show({...this.current,dropCm:drop},{allowCustomDrop:true});}
+ adjust({direction,amountCm,to,nudge=false}={}){if(!this.current)return{clarification:this.pending?.needsMeasurement==='tableHeightCm'?'What is the actual table height in centimetres?':'Which fitting and ceiling height would you like to check first?'};const min=this.current.metrics.minDropCm,max=this.current.metrics.maxDropCm;let drop;if(to==='minimum')drop=min;else if(to==='maximum')drop=max;else{if(!['raise','lower'].includes(direction)||!Number.isFinite(amountCm)||amountCm<=0)return{clarification:'By how many centimetres would you like to raise or lower it?'};if(this.current.dropCm==null)return{clarification:'The current installed drop is not confirmed.'};drop=this.current.dropCm+(direction==='raise'?-amountCm:amountCm);}if(nudge&&drop!=null)drop=Math.min(max??Infinity,Math.max(min??0,drop));if(drop==null)return{clarification:'That permitted adjustment limit is not listed.'};return this.show({...this.current,dropCm:drop},{allowCustomDrop:true});}
 }

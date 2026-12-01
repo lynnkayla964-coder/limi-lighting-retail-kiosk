@@ -3,7 +3,7 @@ import{finishMatches,finishKey,selectionKey,optionDisplayName,normaliseShape}fro
 import{recommend}from'./recommend.mjs';
 const missingPhoto='/catalogue/option-photo-unavailable.svg';
 const numbers=['budget','ceilingHeightCm','tableHeightCm','tableLengthCm','tableWidthCm','minClearanceCm','maxWidthCm','maxLengthCm','requiredLumens'];
-const strings=['room','use','productType','placement','heightType','tableHeightType','shape','style','finish','referenceProductId'];
+const strings=['room','use','productType','placement','heightType','tableHeightType','shape','style','finish','referenceProductId','environment','profile','scale'];
 const lists=['excludedFinishes','excludedShapes','excludedStyles','excludedProductIds'];
 export function validUse(value){return typeof value==='string'&&!/^(?:(?:linear|round|small|large)\s+)?(?:chandeliers?|pendants?|ceiling lights?|wall lights?|floor lamps?|table lamps?)$/i.test(value.trim());}
 export function mergeConstraints(current={},patch={}){
@@ -32,11 +32,11 @@ export class AdviserActions{
  constructor({products,variants}){Object.assign(this,{products,variants});this.constraints={};this.visible=[];this.seen=new Set();this.selected=new Map();this.moreOnly=false;}
  optionsFor(id,constraints=this.constraints){return recommend(this.variants,constraints).results.filter(v=>v.id===id&&(!constraints.finish||finishMatches(v.finish,constraints.finish)));}
  resultFor(p,v,reason){return{id:p.id,key:selectionKey(p.id,v.variantId),displayName:optionDisplayName(p,v),reason:safeReason(reason,p,v),checks:v.checks||[],status:v.status,variantId:v.variantId,variantTitle:v.variant,price:v.price,image:p.variantImages?.[v.variantId]||missingPhoto,imageVerified:!!p.variantImages?.[v.variantId]};}
- show({products=[],constraints={},comparison=false,allowMissingPhoto=false}={}){
+ show({products=[],constraints={},comparison=false,allowMissingPhoto=false,limit=3}={}){
   this.constraints=mergeConstraints(this.constraints,constraints);
   const effective=this.moreOnly?mergeConstraints(this.constraints,{excludedProductIds:[...new Set([...(this.constraints.excludedProductIds||[]),...this.seen])] }):this.constraints;
   const assessment=recommend(this.variants,effective),result=[],omitted=[];
-  for(const request of products){if(result.length===3)break;const id=String(request.id),p=this.products.find(x=>x.id===id);if(!p||typeof request.reason!=='string')continue;
+  for(const request of products){if(result.length===Math.min(40,Math.max(1,limit)))break;const id=String(request.id),p=this.products.find(x=>x.id===id);if(!p||typeof request.reason!=='string')continue;
    const options=assessment.results.filter(v=>v.id===id&&(!effective.finish||finishMatches(v.finish,effective.finish)));if(!options.length)continue;
    const wanted=request.variantId?String(request.variantId):null;
    const current=this.selected.get(id);
@@ -49,7 +49,7 @@ export class AdviserActions{
   if(result.length){this.visible=result;for(const r of result){this.seen.add(r.id);this.selected.set(r.id,r.variantId);}this.moreOnly=false;}
   return{confirmedBrief:this.constraints,products:result,omitted,presentationOrder:result.map((p,i)=>({position:i+1,id:p.id,variantId:p.variantId,name:p.displayName,variant:p.variantTitle})),...(!result.length?{unchanged:true,suppressed:!!omitted.length,clarification:omitted.length?'The requested exact options have no verified photos. Choose other source-verified options; do not pretend these images were displayed.':'No new matching catalogue options were displayed. Keep the current screen. Explain the remaining constraints and ask which preference to reconsider. Do not claim new lights are visible.'}:{}),missing:assessment.missing,excluded:assessment.excluded.map(v=>({id:v.id,variantId:v.variantId,reasons:v.rejected}))};
  }
- restore({products=[],constraints={},seenProductIds=[]}={}){this.constraints=mergeConstraints(this.constraints,constraints);this.visible=products.filter(p=>this.products.some(x=>x.id===p.id)).slice(0,3).map(p=>({...p,key:selectionKey(p.id,p.variantId),checks:Array.isArray(p.checks)?p.checks:[]}));for(const id of[...seenProductIds,...this.visible.map(p=>p.id)])this.seen.add(id);for(const p of this.visible)if(p.variantId)this.selected.set(p.id,p.variantId);}
+ restore({products=[],constraints={},seenProductIds=[]}={}){this.constraints=mergeConstraints(this.constraints,constraints);this.visible=products.filter(p=>this.products.some(x=>x.id===p.id)).slice(0,40).map(p=>({...p,key:selectionKey(p.id,p.variantId),checks:Array.isArray(p.checks)?p.checks:[]}));for(const id of[...seenProductIds,...this.visible.map(p=>p.id)])this.seen.add(id);for(const p of this.visible)if(p.variantId)this.selected.set(p.id,p.variantId);}
  select(id,variantId){const p=this.products.find(p=>p.id===id),v=this.variants.find(v=>v.id===id&&v.variantId===variantId);if(!p||!v)return null;this.selected.set(id,variantId);const checked=recommend([v],this.constraints);const assessed=checked.results[0]||checked.excluded[0];for(const current of this.visible.filter(r=>r.id===id&&(this.visible.filter(x=>x.id===id).length===1||r.variantId===variantId)))Object.assign(current,this.resultFor(p,assessed,'The selected source-listed option.'),{checks:[...(assessed.checks||[]),...(assessed.rejected||[])]});return p.variants.find(v=>v.id===variantId);}
  focus(id,variantId){if(id!==null&&!this.visible.some(p=>p.id===id&&(!variantId||p.variantId===variantId)))return{error:'This option is not in the displayed results.'};return{productId:id,...(variantId?{variantId}:{})};}
  refine({action,targetId,position,finish,maxPrice,variantId}={}){

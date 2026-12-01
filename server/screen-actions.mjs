@@ -8,6 +8,7 @@ export class ScreenActions{
  displayed(){
   if(this.actual?.panel==='product'&&this.actual.productId)return[this.record(this.actual.productId,this.actual.variantId)].filter(Boolean);
   if(this.openProductId)return[this.record(this.openProductId,this.openVariantId)].filter(Boolean);
+  if(this.screen==='picks'&&this.adviser.visible.length>8)return this.adviser.visible.map(r=>({...this.adviser.products.find(p=>p.id===r.id),...r}));
   if(this.actual?.cards)return this.actual.cards.map(r=>this.record(r.id,r.variantId)).filter(Boolean);
   if(this.visibleIds)return this.visibleIds.map(key=>{const p=parseSelection(key);return this.record(p.id,p.variantId||this.adviser.visible.find(r=>r.id===p.id)?.variantId)}).filter(Boolean);
   if(this.screen==='browse')return this.adviser.products.filter(p=>this.category==='All products'||(this.category==='All lighting'?p.kioskEligible!==false:p.category===this.category));
@@ -20,7 +21,7 @@ export class ScreenActions{
  restore(context={}){this.actual=null;if(Array.isArray(context.saved))this.saved=new Set(context.saved.filter(key=>{const r=parseSelection(key);return!!this.record(r.id,r.variantId)}));if(['home','browse','shortlist','picks'].includes(context.screen))this.screen=context.screen;if(context.category)this.category=categoryName(context.category)||'All lighting';this.savedOptions=new Map(Object.entries(context.savedOptions||{}).filter(([key,v])=>{const p=parseSelection(key);return this.adviser.products.find(x=>x.id===p.id)?.variants?.some(x=>x.id===v)}));this.picks=[...this.adviser.visible];if(context.productId){this.openProductId=context.productId;this.openVariantId=context.variantId||null;}}
  control(args={}){
   const{action,mode,direction}=args;if(!screenActions.includes(action))return{error:'Unsupported screen action.'};
-  const displayed=this.displayed();let id=args.productId,variantId=args.variantId;
+  const displayed=args.scope==='shortlist'?selectedProducts(this.adviser.products,[...this.saved],Object.fromEntries(this.savedOptions)):this.displayed();let id=args.productId,variantId=args.variantId;
   if(Number.isInteger(args.position)){const item=displayed[args.position-1];if(!item)return{clarification:'That position is not on the current screen. Please choose one of the displayed options.'};id=item.id;variantId=item.variantId||item.selectedVariantId;}
   if(!id&&displayed.length===1){id=displayed[0].id;variantId=variantId||displayed[0].variantId||displayed[0].selectedVariantId;}
   if(!id&&this.openProductId){id=this.openProductId;variantId=variantId||this.openVariantId;}
@@ -33,6 +34,7 @@ export class ScreenActions{
   if(['close','home','browse','picks','shortlist'].includes(action)){this.openProductId=null;this.openVariantId=null;}
   if(action==='scroll'){if(!['next','previous','top','bottom'].includes(direction))return{clarification:'Would you like the next or previous items?'};event.direction=direction;event.target=this.openProductId?'product':'catalogue';}
   if(action==='save'){const key=selectionKey(id,variantId);if(variantId)this.saved.delete(id);this.saved.add(key);if(variantId)this.savedOptions.set(key,variantId);}
+  if(action==='unsave'&&!this.saved.has(selectionKey(id,variantId))&&!this.saved.has(id))return{clarification:'That option was not in your shortlist.'};
   if(action==='unsave'){this.saved.delete(selectionKey(id,variantId));this.saved.delete(id);}
   if(action==='browse'){const category=categoryName(args.category);if(!category)return{clarification:'Which catalogue category would you like to browse?'};this.screen='browse';this.category=category;this.visibleIds=null;event.category=category;}
   if(action==='shortlist'){if(!this.saved.size)return{clarification:'Your shortlist is empty. Which light would you like to save?'};this.screen='shortlist';this.visibleIds=null;}

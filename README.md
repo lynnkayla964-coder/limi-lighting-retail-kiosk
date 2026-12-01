@@ -47,7 +47,7 @@ npm test
 npm run build
 ```
 
-131 regression tests pass in this fix round. Synthetic happy-path checks do **not** establish real-shopper acceptance; the live user audit exposed the failures listed in KNOWN-ISSUES.md. Use synthetic/public inputs for early testing. Real customer data must remain within LIMI's approved infrastructure; the current cloud prototype is not the sovereign production deployment.
+172 regression tests pass in this fix round. Synthetic happy-path checks do **not** establish real-shopper acceptance; the live user audit exposed the failures listed in KNOWN-ISSUES.md. Use synthetic/public inputs for early testing. Real customer data must remain within LIMI's approved infrastructure; the current cloud prototype is not the sovereign production deployment.
 
 ## Code map
 
@@ -59,3 +59,5 @@ npm run build
 - `server/screen-actions.mjs`, `fit-plan.mjs`, `handoff.mjs`, `photo-share.mjs`: validated UI actions and temporary sharing.
 - `shared/`: fit calculations and canonical option values.
 - `test/`: unit/regression checks. Local recordings, audit captures, credentials, builds and dependencies are excluded.
+
+Broad searches show 15–20 verified catalogue options when available, refinements 6–8, and explicit best-three requests 3. Wide-list card numbers retain the server-sent order. Store hours are optional confirmed configuration in `STORE_HOURS_JSON` with `STORE_TIME_ZONE`; empty configuration stays unknown. HTTP kiosk sessions are short-lived and kept in process memory, cleared on customer reset.
