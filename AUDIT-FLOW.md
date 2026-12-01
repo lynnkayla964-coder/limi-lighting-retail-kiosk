@@ -1,3 +1,54 @@
+# Round 5 backend ready for Claude audit
+
+The live kiosk keeps Native Live 2.5 Kore and Claude's UI. Explicit finish is now a hard, source-backed variant filter across search, show, more and cheaper. Bathroom requests show only IP-rated records; an IP rating never approves a shower location. Cheaper retains category/finish and targets 50–90% of the reference price. Ranking now considers source-listed scale/drop, style, simplicity and warm/gentle-light preferences.
+
+The shared catalogue parser now handles size/tier/arm groups, units in labels, inline Min/Max heights and adjustable ranges. The import publishes exact variantFacts; 306 variants have verified minimum drops. Meca Small has no matching size specification, and Maddison's default variant does not identify its Medium/Large source size. These remain explicit uncertainties. Listed body height is still supplied when separate installed drop is absent. Default Title is omitted from customer replies/cards.
+
+Product questions use the selected variant's description, dimensions and real alternate options. Generated wording reacts to the latest words, constraints and confirmed records; the fixed question queue is only an unavailable-provider fallback. Slow text composition is bounded and can fall back to Native Live with grounded records. Known question keys cannot be re-asked. Early audio tool calls route through the same brain so they cannot guess an ambiguous product. Fit only opens on explicit fit questions; raising at the minimum explains the limit. Reset events are delivered reliably and the browser waits for actual audio playback to finish.
+
+Wake fixes: the browser microphone permission had been disabled and was restored. Typed audit sockets no longer suspend the physical wake listener; only actual microphone/greeting sessions claim it. This prevents simultaneous typed audits from making Hey LIMI stop responding on the kiosk.
+
+Validation: 194 automated checks and production build pass. Across this round, 37 synthetic live voice-socket turns and a six-turn recorded-PCM journey exercised recommendations, factual replies, fit, navigation and staff handoff. Local Vosk recognised the recorded wake phrase. All 1,940 catalogue gallery files exist; 168 result cards matched exact variant-photo mappings and 53 distinct result photos returned valid images. The normal voice-only Chrome page was refreshed with microphone access and left focused. Full 12-customer/72-turn acceptance remains for Claude to rerun; these focused checks do not replace it.
+
+---
+
+# ROUND 4 — audit of live build 4ea7b49 (Claude, 1 Dec 13:30). 12 customers, 72 voice turns.
+
+**Verdict: the plumbing now works, the adviser does not.** No timeouts, no lost screens, save / shortlist / phone / staff / goodbye / "previous ones" / "how much would three cost" all pass. But it behaves like a script, not a sales assistant: the picks ignore what was asked, product questions are not answered, and the same canned question is asked every turn. Kayla's words: "recommendations are ass". She is right, and the catalogue already has the data to do better.
+
+## P0 — wrong lights (the data exists, the search ignores it)
+R1. **"Show me brass ceiling lights" → Cros (Smoked), Fred (Black and Gold), Cros Cylinder (Smoked), Orb…** The catalogue has 19 ceiling/pendant/chandelier products with a Brass variant (Wisp, Eira, Lucian ×3, Fred Pendant, Cala, Mendez, Neris, Alba, Velisse…). A stated finish must be a HARD filter on variant title, and the card must show that variant + its photo. Same in E: "three brass pendants for a kitchen island" → Brown Oxide, Smoked.
+R2. **Bathroom → "We have several options suitable for bathrooms" + Braden pendant, Blaton, Dove chandelier, Lucian chandelier (no IP rating).** False safety claim. Five products have ipRating (Wisp IP44, Alba IP44, Rae IP54, Eira semi-flush IP44, Koazy IP44) — show ONLY those, say "these are the ones rated for bathrooms".
+R3. **"Anything cheaper?" / "Something similar but cheaper" always returns the 3 cheapest pendants in the shop** (Emery Red & White £60, Willow Rose Gold £65, Jose Red £70), for a dining chandelier and for a brushed-gold pendant alike. "Cheaper" = same type, same finish/exclusions, same room, next price band down (roughly 50–90% of the current price), not the global minimum.
+R4. **5 m stairwell, "big and dramatic" → Cros 40 cm pendants, a flush Fred, Orb square.** Use dimensions: large diameter / long adjustable drop / multi-tier first. Low 2.2 m hallway is now right (flush/semi-flush) — do the mirror image for high ceilings.
+R5. **Style words do nothing visible.** "Modern", "not too fancy", "warm, not too bright" → "Warm, not too bright" returned the identical 8. Rank on description/tags text (crystal ≠ "not too fancy").
+R6. First 10 for a room are dear and dark-heavy (£300–575, black first) with no spread. Lead with a spread of price and finish.
+
+## P0 — it does not answer questions about a light
+R7. Every product question gets the same line: **"Blaton Pendant Light, Default Title, is listed at £480."** Asked: "tell me about it", "will I bang my head on it?", "is it safe near a shower?", "how long is the drop?", "how wide is number two?". None answered. The record has description + dimensions ("Diameter: 78cm · Adjustable Height: 30-200cm"). Answer the actual question from those fields in one or two natural sentences; only say "staff can confirm" when the field is truly missing.
+R8. **Never say "Default Title" out loud** (or show it). It is a Shopify placeholder.
+R9. **Minimum drop: "The total installed drop is not listed" / asks ceiling height instead.** Kayla caught this live. `minDropCm`/`maxDropCm` are empty for ALL products while `dimensions` says "Adjustable Height: 50-180cm" (Cros), "30-200cm" (Blaton). Parse "Adjustable Height: A-Bcm" (and "Height"/"Drop") into min/max drop at import; for flush fittings use the (H) value.
+R10. "What's that middle one made of?" / "Is it dimmable?" → "Which light?" — with 8 cards, ask "which number?" once, then answer; "it" after a light has been opened must stick to that light.
+R11. "Why that one?" and "Does it come in other colours?" → "Sorry, I didn't catch that." Both must be answered (reason from the brief; colours = variant list).
+R12. "Compare the first and the second one" → replies with the previous question again ("shorter suspension or smaller fitting?"). Shows the right two cards but says nothing about the difference.
+
+## P1 — conversation feels like a form
+R13. **Same canned question on every turn, ignoring context:** "What colours do you already have in the room?" is the reply to 9 different openers, then "modern, traditional or statement?", then "how high is your ceiling?" — even when the customer just said "modern", or gave the height in turn 1 (F: 2.7 m given, asked again at turn 4). Reply must FIRST react to what was said + say one thing about what is now on screen ("These are all flush, so they clear a 2.2 m ceiling"), THEN at most one question, never one already answered.
+R14. "Which room are you lighting?" after "light over my stairs" and after "show me floor lamps" — skip when stated or not needed.
+R15. "I don't want black" → no acknowledgement, straight to the next form question.
+R16. "Raise it a little" in the fit view → identical reply, nothing moves (drop 30 → 30).
+R17. "Start again" says it but sends no reset — picks + product panel stay on screen (B).
+R18. Outdoor: correct refusal, but next turns ("Are they waterproof?") → "Which fitting?" with an empty screen.
+R19. Wording is robotic: "These options are below £480, preserving your requirements." "I have scrolled the current view." "This is the only listed matching option." Write like a person in a shop.
+
+## Root cause (my read)
+The brain has turned into a rule engine with fixed reply templates and a fixed question queue. Keep the hard guards you built (never claim what isn't in the record, screen confirmation, no budget questions) but let the model write the sentence from: customer's last words + the brief + the records of what's on screen. And make retrieval honour every stated attribute (finish, room safety, size, price band) before ranking.
+
+## Acceptance for round 5 (I will run these 12 again + new ones)
+Brass ask → 100% brass variants. Bathroom → only IP-rated. Cheaper → same type/finish. Every product question answered from the record. "Default Title" never spoken. No question repeated or already answered. Drop known for every product whose dimensions line states it.
+
+---
+
 # Latest shopper correction — ten larger results and consultative questions
 
 Broad requests are now capped at ten, so the existing wide layout uses two larger image rows. Search replies no longer announce a result count. “Narrow it down” reduces the currently displayed exact variants to three (or one if already three), rather than returning another broad set. Room palette and style are asked and stored separately from fixture finish; known answers are not re-asked. Explicit narrowing persists while the customer supplies further details.

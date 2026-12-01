@@ -8,12 +8,15 @@ import {navigationIntent} from './navigation-intent.mjs';
 export function quantityForCost(text=''){if(!/how much|total|cost|price/i.test(text))return null;const m=text.match(/\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d{1,3})\b/i);if(!m)return null;const n=Number(m[1])||({one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12}[m[1].toLowerCase()]);return n>0&&n<=100?n:null;}
 export function localRequest(text,context={}) {
  const t=String(text||'').trim();if(/compare|side by side/i.test(t)){const positions=screenPositions(t);if(new Set(positions).size>=2)return{text:t,facts:{},command:{action:'compareProducts',positions:[...new Set(positions)]}};return null;}const facts={...preferenceFactsFromSpeech(t,context.constraints||{}),...constraintsFromUserTurn(t,context.constraints||{}),...contextualFacts(t,context.pendingQuestion,{roomLook:!context.constraints?.colourScheme&&context.askedQuestions?.includes('roomLook'),ceiling:!context.constraints?.ceilingHeightCm&&context.askedQuestions?.includes('ceiling')})};let command;
- if(/\bnarrow(?: it| them| this| these| those| the choices| the options| the list)? down\b|\bnarrow down\b/i.test(t))command={action:'narrow'};
+ if(facts.fixtureFinishRequest&&(facts.globalFinishAnswer||!/\b(?:this|that|it|first|second|third|selected)\b/i.test(t)))command={action:'recommend'};
+ else if(facts.fixtureFinishRequest&&facts.finish)command={action:'finish',finish:facts.finish};
+ else if(/\bnarrow(?: it| them| this| these| those| the choices| the options| the list)? down\b|\bnarrow down\b/i.test(t))command={action:'narrow'};
  else if(context.pendingQuestion&&/no preference|don.t mind|not sure|don.t know/i.test(t)){facts.declinedPreference=true;command={action:'recommend'};}
  else if(/\b(?:bye|goodbye|see you)\b/i.test(t))command={action:'goodbye'};
  else if(/(?:what time|when).*(?:close|open)|are you open|opening hours|closing time/i.test(t))command={action:'storeHours'};
  else if(/\b(?:get|ask|find|call).{0,20}(?:someone|somebody|a person|staff).{0,20}(?:help|assist)?/i.test(t))command={action:'staff'};
  else if(/\b(?:sofas?|furniture|chairs?)\b/i.test(t)&&!facts.colourScheme)command={action:'facts'};
+ else if(/(?:minimum|maximum|min|max).{0,20}(?:drop|height|length)|how (?:wide|long|big)|(?:other|different).{0,10}(?:colou?rs|finishes)|why (?:that|this|it)|safe.{0,25}(?:shower|bath)|tell me about it/i.test(t))command={action:'facts',...(screenPositions(t).length?{position:screenPositions(t)[0]}:{})};
  else if(/\b(?:waterproof|weatherproof|dimmable|in stock|IP rating)\b|can i (?:get|have|buy) (?:it|them|this|that) today/i.test(t))command={action:'facts'};
  else if(/\btoo long|anything shorter/i.test(t))command={action:'shorter'};
  else if(quantityForCost(t))command={action:'cost',quantity:quantityForCost(t)};
@@ -31,6 +34,7 @@ export function localRequest(text,context={}) {
  else if(/\b(?:share|upload|send|show).{0,25}\b(?:photo|picture)\b/i.test(t))command={action:'photo',mode:/room/i.test(t)?'room':'fitting'};
  else if(/^(?:please )?(?:save|unsave|remove)\b/i.test(t)){const positions=screenPositions(t);command={action:/unsave|remove/i.test(t)?'unsave':'save',...(positions.length>1?{positions:[...new Set(positions)]}:{})};}
  else if(asksToAdjustFit(t)&&context.fit)command={action:'adjustFit'};
+ else if(/bang my head|hit my head|headroom/i.test(t))command={action:'fit'};
  else if(asksForFit(t))command={action:'fit'};
  else if(/\b(?:best|top)\s*(?:three|3)\b|\bwhich\b.{0,35}\brecommend\b/i.test(t))command={action:'recommend'};
  else if(/\b(?:cheapest|lowest.price)\b/i.test(t))command={action:'recommend',query:'cheapest light'};

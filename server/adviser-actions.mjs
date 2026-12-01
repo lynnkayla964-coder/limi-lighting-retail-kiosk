@@ -1,9 +1,10 @@
+import{publicVariantTitle}from'./variant-finish.mjs';
 import{variantOptions}from'../shared/variant-options.mjs';
 import{finishMatches,finishKey,selectionKey,optionDisplayName,normaliseShape}from'../shared/selection.mjs';
 import{recommend}from'./recommend.mjs';
 const missingPhoto='/catalogue/option-photo-unavailable.svg';
 const numbers=['budget','ceilingHeightCm','tableHeightCm','tableLengthCm','tableWidthCm','minClearanceCm','maxWidthCm','maxLengthCm','requiredLumens'];
-const strings=['room','use','productType','placement','heightType','tableHeightType','shape','style','finish','referenceProductId','environment','profile','scale','colourScheme','selectionMode'];
+const strings=['room','use','productType','placement','heightType','tableHeightType','shape','style','finish','referenceProductId','environment','profile','scale','colourScheme','lightingTone','brightnessPreference','selectionMode'];
 const lists=['excludedFinishes','excludedShapes','excludedStyles','excludedProductIds'];
 export function validUse(value){return typeof value==='string'&&!/^(?:(?:linear|round|small|large)\s+)?(?:chandeliers?|pendants?|ceiling lights?|wall lights?|floor lamps?|table lamps?)$/i.test(value.trim());}
 export function mergeConstraints(current={},patch={}){
@@ -31,7 +32,7 @@ function safeReason(reason,p,v){let conflict=false;const selected=variantOptions
 export class AdviserActions{
  constructor({products,variants}){Object.assign(this,{products,variants});this.constraints={};this.visible=[];this.seen=new Set();this.selected=new Map();this.moreOnly=false;}
  optionsFor(id,constraints=this.constraints){return recommend(this.variants,constraints).results.filter(v=>v.id===id&&(!constraints.finish||finishMatches(v.finish,constraints.finish)));}
- resultFor(p,v,reason){return{id:p.id,key:selectionKey(p.id,v.variantId),displayName:optionDisplayName(p,v),reason:safeReason(reason,p,v),checks:v.checks||[],status:v.status,variantId:v.variantId,variantTitle:v.variant,price:v.price,image:p.variantImages?.[v.variantId]||missingPhoto,imageVerified:!!p.variantImages?.[v.variantId]};}
+ resultFor(p,v,reason){return{id:p.id,key:selectionKey(p.id,v.variantId),displayName:optionDisplayName(p,v),reason:safeReason(reason,p,v),checks:v.checks||[],status:v.status,variantId:v.variantId,variantTitle:publicVariantTitle(v),verifiedFinish:v.finish,finishEvidence:v.finishEvidence,price:v.price,image:p.variantImages?.[v.variantId]||missingPhoto,imageVerified:!!p.variantImages?.[v.variantId]};}
  show({products=[],constraints={},comparison=false,allowMissingPhoto=false,limit=3}={}){
   this.constraints=mergeConstraints(this.constraints,constraints);
   const effective=this.moreOnly?mergeConstraints(this.constraints,{excludedProductIds:[...new Set([...(this.constraints.excludedProductIds||[]),...this.seen])] }):this.constraints;
@@ -44,7 +45,7 @@ export class AdviserActions{
    const v=wanted?ranked.find(v=>v.variantId===wanted):ranked.find(v=>v.variantId===current)||ranked[0];if(!v)continue;
    if(result.some(r=>comparison?r.key===selectionKey(id,v.variantId):r.id===id))continue;
    if(!allowMissingPhoto&&!p.variantImages?.[v.variantId]&&p.variantImages!==undefined){omitted.push({id,variantId:v.variantId,reason:'No verified exact-option photo'});continue;}
-   const rec=this.resultFor(p,v,request.reason);rec.eligibleVariants=options.map(v=>({id:v.variantId,name:v.variant,price:v.price,shape:v.shape}));result.push(rec);
+   const rec=this.resultFor(p,v,request.reason);rec.eligibleVariants=options.map(v=>({id:v.variantId,name:publicVariantTitle(v),price:v.price,shape:v.shape}));result.push(rec);
   }
   if(result.length){this.visible=result;for(const r of result){this.seen.add(r.id);this.selected.set(r.id,r.variantId);}this.moreOnly=false;}
   return{confirmedBrief:this.constraints,products:result,omitted,presentationOrder:result.map((p,i)=>({position:i+1,id:p.id,variantId:p.variantId,name:p.displayName,variant:p.variantTitle})),...(!result.length?{unchanged:true,suppressed:!!omitted.length,clarification:omitted.length?'The requested exact options have no verified photos. Choose other source-verified options; do not pretend these images were displayed.':'No new matching catalogue options were displayed. Keep the current screen. Explain the remaining constraints and ask which preference to reconsider. Do not claim new lights are visible.'}:{}),missing:assessment.missing,excluded:assessment.excluded.map(v=>({id:v.id,variantId:v.variantId,reasons:v.rejected}))};
@@ -56,7 +57,7 @@ export class AdviserActions{
   const target=targetId?this.visible.find(p=>p.id===targetId&&(!variantId||p.variantId===variantId)):Number.isInteger(position)?this.visible[position-1]:this.visible.length===1?this.visible[0]:null;
   if(!['finish','cheaper'].includes(action))return{products:[],error:'Unsupported refinement.'};
   if(action==='finish'&&(!target||typeof finish!=='string'||!finish.trim()))return{products:[],clarification:'Which fitting and listed finish would you like?'};
-  const next=mergeConstraints(this.constraints);let candidates=recommend(this.variants,next).results,comparisonPrice;
+  const next=mergeConstraints(this.constraints,action==='finish'?{finish:null}:{});let candidates=recommend(this.variants,next).results,comparisonPrice;
   if(action==='finish'){
    const p=this.products.find(p=>p.id===target.id),original=p.variants.find(v=>v.id===target.variantId),parts=variantOptions(original);const axes=(p.options||[]).map((o,i)=>({o,i})).filter(({o,i})=>/colou?r|finish|glass|shade|material/i.test(o.name)&&(o.values||p.variants.map(v=>variantOptions(v)[i])).some(v=>finishMatches(v,finish)));
    if(axes.length>1)return{products:[],clarification:'Do you mean the metal finish or the glass/shade colour?'};
@@ -65,10 +66,10 @@ export class AdviserActions{
    const exact=candidates.filter(v=>finishKey(axis>=0?variantOptions(p.variants?.find(x=>x.id===v.variantId))[axis]:v.finish)===finishKey(finish));if(exact.length)candidates=exact;
    // A local option inspection must not become a permanent whole-session colour filter.
   }else{
-   const prices=this.visible.map(p=>Number(p.price)).filter(n=>n>0),ceiling=Number.isFinite(maxPrice)?maxPrice:target?.price??Math.min(...prices);
+   const prices=this.visible.map(p=>Number(p.price)).filter(n=>n>0),ceiling=Number.isFinite(maxPrice)?maxPrice:target?.price??prices.sort((a,b)=>a-b)[Math.floor(prices.length/2)];
    comparisonPrice=ceiling;if(!Number.isFinite(ceiling))return{products:[],clarification:'Which current option should I compare the price against?'};
-   const family=target&&this.products.find(p=>p.id===target.id);candidates=candidates.filter(v=>v.price<ceiling&&(!next.finish||finishMatches(v.finish,next.finish))&&(!family||this.products.find(p=>p.id===v.id)?.category===family.category));
-   candidates.sort((a,b)=>b.score-a.score||a.checks.length-b.checks.length||a.price-b.price);
+   const reference=target||this.visible.find(p=>p.price===ceiling),family=reference&&this.products.find(p=>p.id===reference.id),original=reference&&this.variants.find(v=>v.id===reference.id&&v.variantId===reference.variantId),finish=next.finish||original?.finish;candidates=candidates.filter(v=>v.price<=ceiling*.9&&v.price>=ceiling*.5&&(!finish||finishMatches(v.finish,finish))&&(!family||(v.category||this.products.find(p=>p.id===v.id)?.category)===family.category)&&(!next.shape||v.shape===next.shape));
+   candidates.sort((a,b)=>b.score-a.score||a.checks.length-b.checks.length||b.price-a.price);
   }
   const picked=[];for(const v of candidates){if(picked.some(p=>p.id===v.id))continue;picked.push(v);if(picked.length===3)break;}
   if(!picked.length)return{products:[],unchanged:true,clarification:action==='finish'?'That exact finish/size combination is not listed as available within the current constraints. Would you like another option?':'No cheaper source-listed option preserves the current requirements. Which preference can change?'};

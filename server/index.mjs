@@ -79,9 +79,9 @@ const wss=new WebSocketServer({noServer:true,maxPayload:1000000});
 server.on('upgrade',(req,socket,head)=>{
  if(req.url==='/api/wake'){wakeService.handleUpgrade(req,socket,head);return;}
  if(req.url!=='/api/voice'||![`http://localhost:${port}`,`http://127.0.0.1:${port}`].includes(req.headers.origin)){socket.destroy();return;}
- wss.handleUpgrade(req,socket,head,async client=>{wakeService.suspend(client);client.once('close',()=>wakeService.resume(client));const emit=event=>{if(client.bufferedAmount>4*1024*1024){client.close(1013);return;}if(client.readyState===1)client.send(JSON.stringify(event));if(event.type==='closed'||event.type==='error'&&!event.recoverable)client.close();};
+ wss.handleUpgrade(req,socket,head,async client=>{client.once('close',()=>wakeService.resume(client));const emit=event=>{if(client.bufferedAmount>4*1024*1024){client.close(1013);return;}if(client.readyState===1)client.send(JSON.stringify(event));if(event.type==='closed'||event.type==='error'&&!event.recoverable)client.close();};
  const actions=new AdviserActions({products:catalogue.products,variants});const session=process.env.LIMI_VOICE_MODE==='grounded'?new GroundedVoiceSession({provider,products:catalogue.products,variants,search,knowledge:salesKnowledge,emit}):new VoiceSession({provider,instruction,actions,search,assess:args=>actions.show(args),requireScreenAck:true,emit});client.on('close',()=>session.close());
- try{await session.connect();if(client.readyState!==1){session.close();return;}client.on('message',raw=>{try{session.handle(JSON.parse(raw));}catch{client.close(1008);}});}catch(error){console.error('Voice connection:',error.message);emit({type:'error',message:'Your lighting adviser could not connect. Please ask a member of staff to restore the voice connection.'});session.close();}
+ try{await session.connect();if(client.readyState!==1){session.close();return;}client.on('message',raw=>{try{const message=JSON.parse(raw);wakeService.observeVoice(client,message);session.handle(message);}catch{client.close(1008);}});}catch(error){console.error('Voice connection:',error.message);emit({type:'error',message:'Your lighting adviser could not connect. Please ask a member of staff to restore the voice connection.'});session.close();}
  });
 });
 server.listen(port,'0.0.0.0',()=>console.log('Lighting kiosk: http://localhost:'+port));
