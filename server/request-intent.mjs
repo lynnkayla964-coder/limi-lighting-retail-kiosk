@@ -1,3 +1,4 @@
+import{contextualFacts}from'./discovery-questions.mjs';
 import{screenPositions}from'./screen-reference.mjs';
 import {preferenceFactsFromSpeech,constraintsFromUserTurn,measurementAnswer} from './brief-constraints.mjs';
 import {asksForFit,asksToAdjustFit} from './fit-intent.mjs';
@@ -6,11 +7,13 @@ import {navigationIntent} from './navigation-intent.mjs';
 // goes to the provider. Both typed entry paths use this same classifier.
 export function quantityForCost(text=''){if(!/how much|total|cost|price/i.test(text))return null;const m=text.match(/\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d{1,3})\b/i);if(!m)return null;const n=Number(m[1])||({one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12}[m[1].toLowerCase()]);return n>0&&n<=100?n:null;}
 export function localRequest(text,context={}) {
- const t=String(text||'').trim();if(/compare|side by side/i.test(t)){const positions=screenPositions(t);if(new Set(positions).size>=2)return{text:t,facts:{},command:{action:'compareProducts',positions:[...new Set(positions)]}};return null;}const facts={...preferenceFactsFromSpeech(t,context.constraints||{}),...constraintsFromUserTurn(t,context.constraints||{})};let command;
- if(/\b(?:bye|goodbye|see you)\b/i.test(t))command={action:'goodbye'};
+ const t=String(text||'').trim();if(/compare|side by side/i.test(t)){const positions=screenPositions(t);if(new Set(positions).size>=2)return{text:t,facts:{},command:{action:'compareProducts',positions:[...new Set(positions)]}};return null;}const facts={...preferenceFactsFromSpeech(t,context.constraints||{}),...constraintsFromUserTurn(t,context.constraints||{}),...contextualFacts(t,context.pendingQuestion,{roomLook:!context.constraints?.colourScheme&&context.askedQuestions?.includes('roomLook'),ceiling:!context.constraints?.ceilingHeightCm&&context.askedQuestions?.includes('ceiling')})};let command;
+ if(/\bnarrow(?: it| them| this| these| those| the choices| the options| the list)? down\b|\bnarrow down\b/i.test(t))command={action:'narrow'};
+ else if(context.pendingQuestion&&/no preference|don.t mind|not sure|don.t know/i.test(t)){facts.declinedPreference=true;command={action:'recommend'};}
+ else if(/\b(?:bye|goodbye|see you)\b/i.test(t))command={action:'goodbye'};
  else if(/(?:what time|when).*(?:close|open)|are you open|opening hours|closing time/i.test(t))command={action:'storeHours'};
  else if(/\b(?:get|ask|find|call).{0,20}(?:someone|somebody|a person|staff).{0,20}(?:help|assist)?/i.test(t))command={action:'staff'};
- else if(/\b(?:sofas?|furniture|chairs?)\b/i.test(t))command={action:'facts'};
+ else if(/\b(?:sofas?|furniture|chairs?)\b/i.test(t)&&!facts.colourScheme)command={action:'facts'};
  else if(/\b(?:waterproof|weatherproof|dimmable|in stock|IP rating)\b|can i (?:get|have|buy) (?:it|them|this|that) today/i.test(t))command={action:'facts'};
  else if(/\btoo long|anything shorter/i.test(t))command={action:'shorter'};
  else if(quantityForCost(t))command={action:'cost',quantity:quantityForCost(t)};
@@ -37,7 +40,7 @@ export function localRequest(text,context={}) {
  else if(screenPositions(t).length&&(/show|open|tell|see|number|option|card|item|one/i.test(t)||/^\d{1,2}[.!?]*$/.test(t)))command={action:'product',position:screenPositions(t)[0]};
  else if(/^(?:the )?(?:first|second|third)(?: one| light)?[.!?\s]*$/i.test(t))command={action:'product',position:{first:1,second:2,third:3}[t.match(/first|second|third/i)[0].toLowerCase()]};
  else if(/\b(?:show|tell me about|open|see).{0,18}\b(?:first|second|third|that|this)\b/i.test(t)&&!facts.finish)command={action:'product'};
- else if(facts.finish&&/\b(?:first|second|third|that|this|one)\b/i.test(t)&&!/actually make/i.test(t))command={action:'finish',finish:facts.finish};
+ else if(facts.finish&&!facts.globalFinishAnswer&&/\b(?:first|second|third|that|this|one)\b/i.test(t)&&!/actually make/i.test(t))command={action:'finish',finish:facts.finish};
  else if(/\b(?:lights?|lighting|pendants?|chandeliers?|ambient|decorative|reading|task|working|kitchen island|dining table)\b/i.test(t)||Object.keys(facts).some(k=>(!['excludedFinishes','excludedShapes','excludedStyles','requestMore'].includes(k)&&facts[k]!=null)||JSON.stringify(facts[k])!==JSON.stringify(context.constraints?.[k])))command={action:'recommend'};
  else if(context.pendingFit&&/\d/.test(t))command={action:'answer'};
  if(!command)return null;return{text:t,facts,command};

@@ -1,3 +1,11 @@
+# Latest shopper correction — ten larger results and consultative questions
+
+Broad requests are now capped at ten, so the existing wide layout uses two larger image rows. Search replies no longer announce a result count. “Narrow it down” reduces the currently displayed exact variants to three (or one if already three), rather than returning another broad set. Room palette and style are asked and stored separately from fixture finish; known answers are not re-asked. Explicit narrowing persists while the customer supplies further details.
+
+Checks: 176 tests pass. A six-turn live voice check covered room search, palette, style, ceiling height, narrowing and fixture finish without count narration. Catalogue images remain the original full-resolution, verified variant photos. This policy supersedes the previous twenty-result direction below.
+
+---
+
 # Ready for Round 4 — server fixes and approved wide-result policy
 
 T1–T12 and N1–N8/N10 have regression coverage. Canonical facts no longer get overwritten by late extraction; complete briefs show picks immediately. Product type and exclusions persist; low-ceiling and stairwell requests use appropriate source-listed mounting/drop data. Fit opens with the known ceiling and a labelled 75 cm reference table, never a measured table fact. Actual measurements replace the reference. Previous sets, quantity multiplication, wide-list ordinals, separate-product comparison, multi-save/removal truth and goodbye-after-speech reset are application-owned.

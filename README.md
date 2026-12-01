@@ -47,7 +47,7 @@ npm test
 npm run build
 ```
 
-172 regression tests pass in this fix round. Synthetic happy-path checks do **not** establish real-shopper acceptance; the live user audit exposed the failures listed in KNOWN-ISSUES.md. Use synthetic/public inputs for early testing. Real customer data must remain within LIMI's approved infrastructure; the current cloud prototype is not the sovereign production deployment.
+176 regression tests pass in this fix round. Synthetic happy-path checks do **not** establish real-shopper acceptance; the live user audit exposed the failures listed in KNOWN-ISSUES.md. Use synthetic/public inputs for early testing. Real customer data must remain within LIMI's approved infrastructure; the current cloud prototype is not the sovereign production deployment.
 
 ## Code map
 
@@ -60,4 +60,6 @@ npm run build
 - `shared/`: fit calculations and canonical option values.
 - `test/`: unit/regression checks. Local recordings, audit captures, credentials, builds and dependencies are excluded.
 
-Broad searches show 15–20 verified catalogue options when available, refinements 6–8, and explicit best-three requests 3. Wide-list card numbers retain the server-sent order. Store hours are optional confirmed configuration in `STORE_HOURS_JSON` with `STORE_TIME_ZONE`; empty configuration stays unknown. HTTP kiosk sessions are short-lived and kept in process memory, cleared on customer reset.
+Broad searches show up to 10 verified catalogue options when available, refinements 6–8, and explicit best-three requests 3. Wide-list card numbers retain the server-sent order. Store hours are optional confirmed configuration in `STORE_HOURS_JSON` with `STORE_TIME_ZONE`; empty configuration stays unknown. HTTP kiosk sessions are short-lived and kept in process memory, cleared on customer reset.
+
+Search speech asks about the room’s existing colour scheme and style instead of narrating option counts. “Narrow it down” selects a smaller set from the displayed options; subsequent answers preserve that narrowing. Broad searches use the existing larger two-row picture presentation.
