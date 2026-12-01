@@ -7,6 +7,18 @@ import Search from 'lucide-react/icons/search';
 import SlidersHorizontal from 'lucide-react/icons/sliders-horizontal';
 import {selectionKey} from '../shared/selection.mjs';
 
+export function TvVoiceCaption({state, status, reply}) {
+  const visible = Boolean(status || reply);
+  return <section className="tv-voice" data-state={state} data-visible={visible}
+    aria-label="Lighting adviser">
+    <span className="tv-voice-indicator" aria-hidden="true"><i/><i/><i/></span>
+    <div className="tv-voice-caption" role="status">
+      {status && <span>{status}</span>}
+      {reply && <p>{reply}</p>}
+    </div>
+  </section>;
+}
+
 export function TvStorefront({
   view, products, isSaved, recommendation, spoken, money, onProduct,
   page, pageSize, columns, onPage, categories, category, onCategory,

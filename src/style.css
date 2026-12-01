@@ -588,13 +588,14 @@ main{position:relative}
 .limi-tv .count { margin-left: .35rem; }
 .limi-tv .topbar button { border-radius: 2rem; border-left: 0; padding: 0 1rem; }
 .limi-tv .topbar .nav.active { background: var(--soft); }
-.limi-tv .docked main { padding: 0; }
+.limi-tv .tv-shell main { padding: 0; transition: none; }
 .limi-tv .docked .browse-scroll {
   scroll-snap-type: none;
-  padding: 1rem 3rem 1.25rem;
+  padding: 1rem 3rem 6rem;
 }
-.limi-tv .shell .intro { display: block; margin: 0 0 .65rem; }
-.limi-tv .intro h1 { font-size: 2.8rem; line-height: 1.05; }
+.limi-tv .tv-store-title { font-size: 2.8rem; line-height: 1.05; margin-bottom: .65rem; }
+.limi-tv button, .limi-tv .brand { transition: none; }
+.limi-tv button:active { transform: none; }
 .limi-tv .tv-store-tools,
 .limi-tv .tv-store-categories,
 .limi-tv .tv-store-pages,
@@ -649,9 +650,8 @@ main{position:relative}
   border-radius: .65rem;
   overflow: hidden;
   background: #f1eee7;
-  transition: box-shadow .14s ease-out, background-color .14s ease-out;
 }
-.limi-tv .tv-product-media img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
+.limi-tv .tv-product-media img { width: 100%; height: 100%; object-fit: contain; }
 .limi-tv .tv-saved {
   position: absolute;
   top: .55rem;
@@ -716,11 +716,11 @@ main{position:relative}
 }
 .limi-tv .tv-product:focus .tv-product-media {
   background-color: #fbfaf5;
-  box-shadow: 0 0 0 3px var(--tv-focus), 0 5px 16px #29362445;
+  box-shadow: 0 0 0 3px var(--tv-focus);
 }
 .limi-tv .tv-product:focus .tv-product-name { color: var(--tv-focus); }
 .limi-tv .tv-store-card.spoken .tv-product-media { box-shadow: 0 0 0 3px #ad914e; }
-.limi-tv .modal { border-radius: 1rem; max-height: 88vh; animation: none; }
+.limi-tv .modal { border-radius: 1rem; max-height: calc(100vh - 11rem); animation: none; }
 .limi-tv .backdrop { top: 0; right: 0; bottom: 0; left: 0; backdrop-filter: none; animation: none; }
 .limi-tv .modal-heading { margin-bottom: .8rem; }
 .limi-tv .detail-image { height: min(43vh, 23rem); }
@@ -747,7 +747,7 @@ main{position:relative}
 .limi-tv .modal .primary svg,
 .limi-tv .modal .secondary svg { margin-right: .45rem; }
 
-.limi-tv .fitview { top: 0; right: 0; bottom: 0; left: 0; padding-bottom: 1rem; animation: none; }
+.limi-tv .fitview { top: 0; right: 0; bottom: 0; left: 0; padding-bottom: 5.5rem; animation: none; }
 .limi-tv .tv-fit-close { position: absolute; top: 1rem; right: 1rem; }
 .limi-tv .fit-caption small { color: var(--muted); }
 .limi-tv .finish { justify-content: flex-start; margin: .75rem 0 0; }
@@ -783,49 +783,76 @@ main{position:relative}
 .limi-tv .hero .browse-scroll[hidden] { display: none; }
 .limi-tv .hero .showcase {
   grid-template-rows: minmax(0,1fr) auto;
-  inset: 0 0 4rem;
+  top: 0;
+  right: 0;
+  bottom: 4.8rem;
+  left: 0;
   padding: 3.9rem 2rem 1.1rem;
+  transition: none;
 }
 .limi-tv .reel::before { height: min(70vh,60vw); }
-.limi-tv .reel figure { width: min(52vh,38vw); height: min(52vh,38vw); }
+.limi-tv .reel figure {
+  width: min(52vh,38vw);
+  height: min(52vh,38vw);
+  transition: none;
+}
 .limi-tv .reel figure[data-pos="0"] img { animation: none; }
+.limi-tv .showcase-caption { animation: none; }
+.limi-tv .tv-featured-product {
+  padding: .12em .35em;
+  border-radius: .2em;
+  line-height: 1;
+}
 .tv-voice {
   position: fixed;
   z-index: 20;
   bottom: 1.1rem;
   left: 50%;
   transform: translateX(-50%);
-  width: min(48rem, 72vw);
-  text-align: center;
+  width: min(37rem, 64vw);
+  min-height: 4.25rem;
+  display: flex;
+  align-items: center;
+  border: 1px solid #dfd8c8;
+  border-radius: .8rem;
+  background: #f6f2e8;
+  padding: .5rem 1rem;
   color: var(--ink);
   pointer-events: none;
 }
-.tv-voice .ribbon {
-  position: relative;
-  display: block;
-  width: 70%;
-  height: 1.55rem;
-  margin: 0 auto;
+.tv-voice[data-visible="false"] { visibility: hidden; }
+.tv-voice-indicator {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 1.2rem;
+  margin-right: .8rem;
 }
-.tv-voice .ribbon .amp { transform: scaleY(.12); }
-.tv-voice[data-state="speaking"] .ribbon .amp { animation: voice .9s ease-in-out infinite alternate; }
-.tv-voice.active {
-  padding: .1rem 1.4rem .7rem;
+.tv-voice-indicator i {
+  width: .17rem;
+  height: 1.1rem;
+  margin: 0 .09rem;
   border-radius: 1rem;
-  background: linear-gradient(180deg,#f6f3e9dc,#f6f3e9);
+  background: #786134;
+  transform: scaleY(.28);
 }
-.tv-voice-caption span { font-size: .89rem; color: #655334; }
+.tv-voice[data-state="speaking"] i { animation: tv-voice-level .65s ease-in-out infinite alternate; }
+.tv-voice[data-state="speaking"] i:nth-child(2) { animation-delay: -.48s; }
+.tv-voice[data-state="speaking"] i:nth-child(3) { animation-delay: -.26s; }
+@keyframes tv-voice-level { to { transform: scaleY(.9); } }
+.tv-voice-caption { min-width: 0; overflow-wrap: break-word; }
+.tv-voice-caption span { font-size: .97rem; color: #655334; }
 .tv-voice-caption p {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   overflow: hidden;
   margin: .1rem 0 0;
-  font-size: clamp(1.18rem,1.6vw,1.65rem);
-  line-height: 1.36;
+  font-size: 1.15rem;
+  line-height: 1.26;
 }
 @media (prefers-reduced-motion: reduce) {
-  .tv-voice .ribbon .amp, .tv-voice .ribbon path { animation: none !important; }
+  .tv-voice[data-state="speaking"] i { animation: none; transform: scaleY(.75); }
 }
 @media (max-width: 1300px) {
   .limi-tv .topbar { padding: 0 1.8rem; }
