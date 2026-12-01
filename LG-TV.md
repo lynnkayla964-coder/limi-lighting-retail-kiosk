@@ -1,12 +1,20 @@
-# LIMI Lux on the LG TV
+# LIMI Lighting on the LG TV
 
 This branch adds TV mode to the showroom prototype. It keeps the current
 catalogue and Gemini Live lighting adviser. The paired LIMI Lux iPhone app
 supplies text so the TV browser does not need a microphone or wake listener.
-Open LIMI Lux on the TV and select **Enable TV sound** once with the remote.
+Open LIMI Lighting on the TV and select **Enable TV sound** once with the remote.
 After that, voice requests go to the lighting adviser and it speaks from the TV.
 Arrow keys move focus, OK selects, and Back closes the current shop panel or
 returns to LIMI Home.
+
+## Bundled catalogue preview
+
+Run `npm ci` and `npm run build:tv` with ImageMagick available on your
+build machine. Install it from the LIMI Home repo with
+`LIMI_LUX_DIST=/absolute/path/to/dist-tv python3 -I tools/install.py lg_c1 --lighting`. The bundle includes the public catalogue and product photos
+for browsing, filtering and shortlisting on the TV. The adviser, photo
+search, and phone or staff sharing require the private pilot host.
 
 ## Private pilot host
 
