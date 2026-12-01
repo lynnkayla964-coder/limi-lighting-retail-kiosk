@@ -1,3 +1,73 @@
+# DEMO 2 — 1 Dec 20:29–20:34, Kayla live by voice, read off the on-screen transcript (HEARD / SAID / SCREEN)
+
+Server/brain (Codex), worst first:
+D1. **Canned dead-end repeated 5 times + screen wiped each time:** "I do not have verified brass options meeting these requirements. Would you like another finish?" — said in reply to (a) "chandelier brass gold flush to the ceiling", (b) "Can you show me anything else that's similar to this?" (Large Velisse open), (c) "What do you mean… you showed me so many other lights that were very similar", (d) "the Velisse is similar to the Amariella and Lucian…why did you say nothing else similar?", (e) "More do 9". Each time the 8 brass chandeliers on screen were replaced by the empty "No lights found" page. "Similar to this" must return same type + finish + style near the open light, never an empty screen. Never wipe a list unless there is a new one.
+D2. **Says one thing, shows another.** "I've put three on screen" → 8 shown. "We're showing some large and extra-large chandeliers designed for high ceilings" → SCREEN re-sent the same 8 SMALL brass chandeliers (Crown Small, Amariella Small, Velisse Small…). "We've brought up some large multi-pendant options, including the Lucian Linear and Velisse Hanging" → SCREEN showed 4 single pendants (Eira, Lucian Single, Fred, Orla). The spoken sentence must be generated FROM the products actually sent.
+D3. **Cuts the customer off.** SYSTEM "interrupted" 14 times in 5 minutes; HEARD "Can you let me finish first, I'm ask". End-of-speech is too eager; wait for a real pause (~1.2 s) before answering, and do not answer half sentences.
+D4. **5 m hallway / "very very large"** → small brass chandeliers, then single pendants. Size and ceiling height ignored again.
+D5. **"24-pendant light"** → 4 single pendants. Catalogue has Crystallite 24 Pendant (nickel + gold), 24 Pendant Crystal Spiral, Lennox 20, Rainfall 19, Mona 12.
+D6. **"flush to the ceiling" brass/gold chandelier** → first "none", then hanging chandeliers. Flush constraint dropped (Velisse Flushed Chandelier brass exists).
+D7. **Ignores what was just said, asks a form question:** "but that's not true, show me those brass options" → "What do you mainly use the room for?"; "These are not multi-pendants" → "modern, traditional or statement?"; "show me something for my hallway, 5 m high" → "…you like to change about the light?".
+D8. **Opened staff handoff nobody asked for** (HEARD "That's when you can go right in." → ui close + staff).
+D9. **"Nope, that's not it either"** → "we are back to the main options" + empty screen.
+D10. **Speech recognition on shop words:** ceiling→"sealing/seating", Amariella→"umbrella/amarella", Velisse→"will you see/veloci", Lucian→"Lucy", pendants→"pin answers", stairs→"stakeholders", colour→"culture", Crystallite→"Crystal Lake/Crystalle". Add product names + lighting vocabulary as speech hints, and resolve near-miss names against the cards on screen.
+D11. Robotic wording: "verified brass options meeting these requirements", "show the staff handoff", "we are back to the main options".
+D12. Living-room first list included Emery Pendant – Red & White £60 next to £450–750 fittings.
+
+Worked: "show me the large size" switched Velisse to Large, £1,005, right photo; Velisse opened from a mis-heard name; min drop spoken (35 / 45 cm).
+
+## DEMO 2 — what it SHOULD have shown (all in catalogue.json, found by a quick name/variant search)
+| Kayla asked | Kiosk did | In the catalogue |
+|---|---|---|
+| brass/gold chandelier, flush to the ceiling | "none", then hanging chandeliers | Velisse Flushed Chandelier, Lana Ceiling Light, Wisp Flush, Fred Ceiling Light Small/Medium, Eira 3-Light Semi Flush, Vortex Double Loop Flush, Venus |
+| similar to the Velisse Hanging (brass) | "no verified brass options" + wiped screen, 3 times | Amariella, Lucian Round, Lucian Linear, Velisse Linear, Crown, Cala, Mendez |
+| very, very large for a 5 m hallway | small sizes of 8 brass chandeliers, then 4 single pendants | Orland Grand, Indianna Grand, Sydney Grand, Veladore Large 5 Tier, Odessa, Valencia, Rainfall Grand Spiral, Velisse GRAND size |
+| a 24-pendant light | 4 single pendants | Crystallite Nickel 24 Pendant, Nebula 21-Pendant Spiral, Florance 12-Pendant, Noah 12 Pendant, Crystallite 12 Pendant, Lennox Spiral |
+
+## What Kayla is asking for (her words: "it has no thinking, it doesn't think of what's good and what's bad")
+The adviser must JUDGE, like a salesperson: know which lights suit a 5 m hallway vs a 2.4 m lounge, what "similar" means (same family look: finish + material + silhouette), what "large" means (use the size variants and dimensions), and say why a pick is good. Retrieval should hand the model the candidate records (with sizes, drops, finishes, descriptions) and let it choose and explain; the reply text must be generated from the list actually sent.
+
+## Front-end fixed by Claude 1 Dec 21:00 (src/main.jsx + src/style.css, needs your rebuild)
+Drift row shows the whole time in hero (not only while speaking) and on an empty results page; notices are no longer rendered on the voice-only kiosk (they still appear in the transcript); empty "No lights found / Tell me which requirement" page removed for voice-only; product/fit/handoff panels close when the kiosk returns to attract; photos fill their cards; reply no longer clipped; long names capped at 2 lines; scrollbars hidden; hint line no longer overlaps cards.
+
+
+---
+
+# DEMO 1 Dec 20:00 — what Claude saw watching Kayla's live voice demo in Chrome (23 issues, Kayla is confirming)
+
+Owner in brackets: [S] = server/brain (Codex), [F] = front-end layout (Claude will fix), [B] = both.
+
+**Stuck / lost screen**
+1. [B] Product window (Velisse) stayed open after "show me something else"; behind it the kiosk had already gone back to the start screen. Kayla: "THE LIGHT ISNT GOING OFF MY SCREEN WHEN I ASKED IT TO SHOW ME SOMETHING ELSE". Any new list, reset or home must close the product/fit/phone/staff panel.
+2. [S] Kiosk dropped back to "Say Hey LIMI" mid-conversation ~10 s after the adviser asked a question.
+3. [S] List of lights vanished; reply "What would you like to change about the light?" on an empty home screen.
+4. [S] "Which number light would you like to see?" with no lights on screen.
+5. [S] "Thinking…" on a blank screen for 10–20 s, twice.
+6. [-] Chrome microphone "Permission denied" on load/reload (Chrome site setting on the Mac).
+
+**Wrong thing shown / said**
+7. [S] Heard "umbrella chandelier" / "sealing height" (likely Amariella / ceiling height) and opened the Velisse. Bias speech recognition with product names; fuzzy-match heard names against the lights ON SCREEN first.
+8. [S] Said "We've opened the Crystallite in Nickel" — nothing opened (no ui:product).
+9. [S] "I can't find the Crystalle 24 pendant" while "Crystallite Chandelier – Nickel 24 Pendant" was card 4 on screen.
+10. [S] Told double-height and 2.4 m, still asked ceiling height.
+11. [S] "More traditional designs" list still had AeroHalo Modern, Astoria.
+12. [B] Developer text shown to the customer: "No new matching lights were found. The screen action was already applied. A spoken response is still required." Never send internal notices to the kiosk; front-end will also stop rendering notices in voice-only mode.
+
+**Looks bad**
+13. [F] Best-seller row only shows while speaking; blank while listening/thinking.
+14. [F] Row very faint when it does appear.
+15. [B] Room-background photos mixed with clean white ones in results (Paisley, Rowan, Odessa, most grand chandeliers). Prefer the clean variant photo when one exists.
+16. [F] Photos small inside wide grey boxes.
+17. [F] Moving-rows layout: first card cut off at left, number missing.
+18. [F] Hint line overlaps bottom row of cards.
+19. [F] Long names wrap to three lines.
+20. [F] Adviser reply clipped at the top of its box.
+21. [F] Touch leftovers on voice-only: option buttons in product window, "Explore all lighting", X on messages.
+22. [F] Scrollbars beside results and in product window.
+23. [F] Empty state "No lights found just yet. Try another search or clear your filters."
+
+---
+
 # ROUND 7 — full release audit and final follow-ups
 
 Pinned source `137dabc`: **490/501 original customers raw clean (97.8%)**, plus **38/40 additional wording customers (95%)**. Combined **528/541 (97.6%), 1,252 turns, median 2,690 ms, p90 7,953 ms, zero timeouts or internal markers**. The unchanged original fixture meets the Round 7 97% requirement and the additional set meets 90%. A, B, C, E, F, G, I, J, K, M, O, P and Q had no scenario failures. Evidence: `work/round7-release-full.json`; the run was not restarted or edited to improve its score.

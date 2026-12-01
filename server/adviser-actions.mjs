@@ -3,7 +3,7 @@ import{variantOptions}from'../shared/variant-options.mjs';
 import{finishMatches,finishKey,selectionKey,optionDisplayName,normaliseShape}from'../shared/selection.mjs';
 import{recommend}from'./recommend.mjs';
 const missingPhoto='/catalogue/option-photo-unavailable.svg';
-const numbers=['budget','minPrice','ceilingHeightCm','tableHeightCm','tableLengthCm','tableWidthCm','minClearanceCm','maxWidthCm','maxLengthCm','requiredLumens'];
+const numbers=['pendantCount','budget','minPrice','ceilingHeightCm','tableHeightCm','tableLengthCm','tableWidthCm','minClearanceCm','maxWidthCm','maxLengthCm','requiredLumens'];
 const strings=['room','use','productType','placement','heightType','tableHeightType','shape','style','finish','referenceProductId','environment','profile','scale','colourScheme','lightingTone','brightnessPreference','selectionMode'];
 const lists=['excludedFinishes','excludedShapes','excludedStyles','excludedProductIds','excludedMaterials'];
 export function validUse(value){return typeof value==='string'&&!/^(?:(?:linear|round|small|large)\s+)?(?:chandeliers?|pendants?|ceiling lights?|wall lights?|floor lamps?|table lamps?)$/i.test(value.trim());}

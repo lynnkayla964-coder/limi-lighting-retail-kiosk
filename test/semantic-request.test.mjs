@@ -124,3 +124,5 @@ test('product-intro fallback uses listed drop or selected-size specifications in
  const b=brain();let r=await b.turn({text:'Show me Amelia Chandelier – Eight Arm',command:{action:'product',productName:'Amelia Chandelier – Eight Arm'}});assert.match(r.reply,/minimum installed drop is 60/);r=await b.turn({text:'Show me Odessa Chandelier',command:{action:'product',productName:'Odessa Chandelier'}});assert.match(r.reply,/45CM Length 50cm/);
  assert.equal(fastRequest('Which one would you recommend?',b.snapshot()).command.action,'recommend');
 });
+
+test('an incidental utterance cannot open an unsolicited staff handoff',()=>{assert.equal(validateInterpretation({command:{action:'staff'}},"That's when you can go right in.").command.action,'answer');assert.equal(validateInterpretation({command:{action:'staff'}},'Can I speak to someone?').command.action,'staff');});

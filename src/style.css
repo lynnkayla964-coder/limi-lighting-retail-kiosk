@@ -561,3 +561,25 @@ main{position:relative}
 @media(max-width:760px){.brand{position:static;transform:none!important;font-size:2.4rem}.attract .showcase{padding-top:1.2rem}}
 
 .drift-track{background:var(--paper)}.drift img{opacity:1}
+
+/* ---------- Transcript test view (remove before go-live; hide with ?notranscript) ---------- */
+.tscript{position:fixed;left:.8rem;bottom:.8rem;z-index:99999;width:min(34rem,44vw);max-height:42vh;display:flex;flex-direction:column;background:rgba(24,26,22,.9);color:#f3f0e8;border-radius:.7rem;padding:.6rem .8rem .7rem;font:400 .82rem/1.35 ui-monospace,Menlo,monospace;pointer-events:none;box-shadow:0 .4rem 1.6rem rgba(0,0,0,.25)}
+.tscript h3{font:600 .68rem/1 Raleway,sans-serif;letter-spacing:.22em;color:#b9b49c;margin:0 0 .45rem}
+.tscript>div{overflow:hidden auto;min-height:0;display:flex;flex-direction:column;gap:.28rem}
+.tscript p{margin:0;word-break:break-word}
+.tscript time{color:#8f8b78;margin-right:.5em}
+.tscript b{display:inline-block;min-width:4.6em;font-weight:700;margin-right:.4em}
+.tscript .t-heard b{color:#8fd0ff}.tscript .t-said b{color:#ffd58a}.tscript .t-screen b{color:#9fe3a1}.tscript .t-system b{color:#ff9d8f}
+.tscript .live{opacity:.75;font-style:italic}
+
+/* ---------- Demo fixes (Claude, 1 Dec 21:00) ---------- */
+.voice-only .browse-scroll,.voice-only .modal,.voice-only .conversation{scrollbar-width:none}
+.voice-only .browse-scroll::-webkit-scrollbar,.voice-only .modal::-webkit-scrollbar,.voice-only .conversation::-webkit-scrollbar{display:none}
+.voice-only .docked .browse-scroll{padding-bottom:5.5rem}
+.no-results .intro{visibility:hidden}
+.view-recommended .product-title,.view-saved .product-title{max-height:2.6em;overflow:hidden}
+.view-recommended .product-photo .open-product,.view-saved .product-photo .open-product{width:100%;height:100%;padding:.35rem;display:block}
+.view-recommended .product-photo img,.view-saved .product-photo img{width:100%;height:100%;object-fit:contain}
+.view-recommended .product-grid.wide,.view-saved .product-grid.wide{-webkit-mask-image:linear-gradient(90deg,transparent,#000 2%,#000 98%,transparent);mask-image:linear-gradient(90deg,transparent,#000 2%,#000 98%,transparent)}
+.docked .conversation{display:flex;flex-direction:column;justify-content:flex-start;overflow:hidden}
+.docked .message.model p,.docked .message.model.latest p{-webkit-line-clamp:10;font-size:1.15rem;line-height:1.32}

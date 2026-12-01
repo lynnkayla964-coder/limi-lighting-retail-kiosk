@@ -26,3 +26,19 @@ export function withoutRepeatedQuestions(value=''){
  }
  return{text:(out+text.slice(cursor)).replace(/\s+/g,' ').trim(),repeated};
 }
+
+// Do not ask for the numerical ceiling measurement after the shopper supplied it.
+// A question about measurement confidence or a product's drop remains valid.
+export function withoutKnownCeilingQuestion(value='',constraints={}){
+ if(!constraints.ceilingHeightCm)return{text:String(value),removed:false};let removed=false;
+ const text=String(value).replace(/(\d)\.(?=\d)/g,'$1·').replace(/[^.!?]*\?/g,q=>{
+  const asking=/\bhow high\b.{0,35}\b(?:ceiling|room)\b|\b(?:what|have|know|tell|give|share)\b.{0,45}\b(?:your |the )?ceiling(?:'s)? height\b|\bceiling height\b.{0,25}\b(?:is|have|know)\b/i.test(q);
+  if(asking&&!/\b(?:measured|estimate|estimated|minimum|maximum|drop|fixture|fitting)\b/i.test(q)){removed=true;return''}return q;
+ }).replaceAll('·','.').replace(/\s+/g,' ').trim();return{text,removed};
+}
+
+export function wrongDisplayedCount(text='',products=[]){
+ const words={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,twenty:20};
+ const claim=String(text).match(/\b(?:put|showing|shown|displayed|brought up)\s+(?:you\s+)?(one|two|three|four|five|six|seven|eight|nine|ten|twenty|\d{1,2})\s+(?:(?:lights?|options?|products?|choices?)\b|on (?:the )?screen\b)/i);
+ return !!claim&&(Number(claim[1])||words[claim[1].toLowerCase()])!==products.length;
+}

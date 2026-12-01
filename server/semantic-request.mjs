@@ -34,7 +34,7 @@ export function validateInterpretation(value,text,context={}){
  if(typeof facts.room==='string'&&/balcony|veranda|porch|patio|garden|courtyard|deck|outside|outdoor|exterior/i.test(facts.room)){facts.environment='outdoor';evidence.environment=evidence.room;}
  for(const key of arrays)if(facts[key])facts[key]=[...new Set([...(context.constraints?.[key]||[]),...facts[key]])];
  if(facts.excludedFinishes?.includes('gold'))facts.excludedFinishes=[...new Set([...facts.excludedFinishes,'brass'])];
- const raw=value?.command||{},command={action:actions.has(raw.action)?raw.action:'answer'};
+ const raw=value?.command||{},command={action:actions.has(raw.action)?raw.action:'answer'};if(command.action==='staff'&&!/\b(?:staff|human|person|someone|somebody|employee|colleague|assistant|sales|expert|manager|checkout|buy|purchase|pay|cashier|team|member|help me fit|install)\b/i.test(text))command.action='answer';
  for(const key of ['productId','variantId','productName','category','mode','finish','direction','to','query'])if(typeof raw[key]==='string'&&raw[key].length<=240)command[key]=raw[key];
  for(const key of ['position','quantity','amountCm'])if(Number.isFinite(raw[key])&&raw[key]>0&&raw[key]<=100)command[key]=raw[key];
  for(const key of ['positions','variantIds'])if(Array.isArray(raw[key]))command[key]=raw[key].slice(0,3);
