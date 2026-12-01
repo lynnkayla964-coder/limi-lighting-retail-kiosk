@@ -3,12 +3,12 @@ import{variantOptions}from'../shared/variant-options.mjs';
 import{finishMatches,finishKey,selectionKey,optionDisplayName,normaliseShape}from'../shared/selection.mjs';
 import{recommend}from'./recommend.mjs';
 const missingPhoto='/catalogue/option-photo-unavailable.svg';
-const numbers=['budget','ceilingHeightCm','tableHeightCm','tableLengthCm','tableWidthCm','minClearanceCm','maxWidthCm','maxLengthCm','requiredLumens'];
+const numbers=['budget','minPrice','ceilingHeightCm','tableHeightCm','tableLengthCm','tableWidthCm','minClearanceCm','maxWidthCm','maxLengthCm','requiredLumens'];
 const strings=['room','use','productType','placement','heightType','tableHeightType','shape','style','finish','referenceProductId','environment','profile','scale','colourScheme','lightingTone','brightnessPreference','selectionMode'];
 const lists=['excludedFinishes','excludedShapes','excludedStyles','excludedProductIds','excludedMaterials'];
 export function validUse(value){return typeof value==='string'&&!/^(?:(?:linear|round|small|large)\s+)?(?:chandeliers?|pendants?|ceiling lights?|wall lights?|floor lamps?|table lamps?)$/i.test(value.trim());}
 export function mergeConstraints(current={},patch={}){
- const out={...current};
+ const out={...current};if(typeof patch.requiresIpRating==='boolean')out.requiresIpRating=patch.requiresIpRating;
  for(const k of [...numbers,...strings]){
   if(patch[k]===null){delete out[k];continue;}
   if(numbers.includes(k)){if(Number.isFinite(patch[k])&&patch[k]>0)out[k]=patch[k];continue;}

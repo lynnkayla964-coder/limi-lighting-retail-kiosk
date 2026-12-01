@@ -40,7 +40,7 @@ export class ScreenActions{
   if(action==='shortlist'){if(!this.saved.size)return{clarification:'Your shortlist is empty. Which light would you like to save?'};this.screen='shortlist';this.visibleIds=null;}
   if(action==='picks'){if(!this.picks.length&&!this.adviser.visible.length)return{clarification:'There are no saved recommendations to return to yet.'};this.screen='picks';this.visibleIds=null;}
   if(action==='home'){this.visibleIds=null;this.screen='home';}
-  if(action==='phone'&&!this.saved.size)return{clarification:'Your shortlist is empty. Which light would you like to save first?'};
+  if(action==='phone'){event.items=this.saved.size?[...this.saved]:displayed.filter(p=>p.variantId||p.selectedVariantId).slice(0,20).map(p=>selectionKey(p.id,p.variantId||p.selectedVariantId));if(!event.items.length)return{clarification:'There are no lights to share yet. Which type would you like to see?'};}
   if(['photo','phone','staff'].includes(action)){this.openProductId=null;this.openVariantId=null;}
   if(action==='photo'){if(mode&&!['room','fitting'].includes(mode))return{error:'Unknown photo mode.'};if(mode)event.mode=mode;}
   if(action==='reset'){this.visibleIds=null;this.actual=null;this.openProductId=null;this.openVariantId=null;this.saved.clear();this.savedOptions.clear();this.adviser.visible=[];this.adviser.constraints={};this.adviser.seen?.clear();this.adviser.selected?.clear();this.picks=[];this.screen='home';this.lastDiscussed=null;}

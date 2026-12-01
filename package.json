@@ -18,11 +18,12 @@
     "cheerio": "^1.2.0",
     "esbuild": "^0.28.2",
     "lucide-react": "^1.84.0",
+    "minisearch": "^7.2.0",
     "qrcode": "^1.5.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "ws": "^8.23.1",
-    "minisearch": "^7.2.0"
+    "words-to-numbers": "^1.5.1",
+    "ws": "^8.23.1"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1"
