@@ -49,6 +49,9 @@ window.LimiLuxTV = (function () {
       onBack = handlers.onBack;
       announce();
     },
+    reply: function (rid, text) {
+      if (port && rid && text) port.postMessage({type: 'voiceReply', rid: rid, text: text.slice(0, 4000)});
+    },
     exit: function () { if (port) port.postMessage({type: 'exit'}); }
   };
 }());

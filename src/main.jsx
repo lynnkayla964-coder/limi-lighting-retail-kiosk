@@ -50,7 +50,7 @@ function prepareTvAudio(){
   } catch {}
   return tvAudio.current;
 }
-function sendTvTurn(text){
+function sendTvTurn(text,rid){
   if(preview||busy||!text.trim())return false;
   if(!prepareTvAudio()){
     setNotice('The TV audio service is unavailable. Reopen LIMI Lighting to try again.');
@@ -62,14 +62,15 @@ function sendTvTurn(text){
   lastTouch.current=Date.now();
   setIdleLeft(null);
   setAwake(true);
-  if(v)deliverTvTurn(v,text);
-  else startVoice(text);
+  const request={text,rid};
+  if(v)deliverTvTurn(v,request);
+  else startVoice(request);
   return true;
 }
-function deliverTvTurn(voiceSession,text){
+function deliverTvTurn(voiceSession,{text,rid}){
   reportScreenRef.current?.();
   voiceSession.socket.send(JSON.stringify({type:'text',text}));
-  turn.current={input:text,output:''};
+  turn.current={input:text,output:'',rid};
   setLiveInput(text);
   setLiveOutput('');
   setInput('');
@@ -117,7 +118,7 @@ useEffect(()=>{
 useEffect(()=>{
   if(!TV||(!data&&!error))return;
   window.LimiLuxTV.connect({
-    onVoice:text=>!preview&&!error&&tvHandlers.current.onVoice(text),
+    onVoice:(text,rid)=>!preview&&!error&&tvHandlers.current.onVoice(text,rid),
     onBack:()=>tvHandlers.current.onBack()
   });
 },[data,error]);
@@ -126,7 +127,7 @@ async function toggleVoice(){
   if(voice.current){voice.current.stop();voice.current=null;setVoiceState('off');return;}
   startVoice();
 }
-async function startVoice(firstText){setNotice('');setVoiceState('connecting');const voiceEpoch=epoch.current;const v=new KoreVoice(m=>{if(voiceEpoch!==epoch.current||voice.current!==v)return;if(m.type==='state'){setVoiceState(m.state);if(m.state==='listening'||m.state==='off')setFocusId(null);}if(m.type==='highlight')setFocusId(m.productId?selectionKey(m.productId,m.variantId):null);if(m.requestId)pendingScreenAck.current=m.requestId;if(m.type==='screen-request')requestAnimationFrame(()=>requestAnimationFrame(()=>reportScreenRef.current?.()));if(m.type==='screen-confirmed'&&pendingScreenAck.current===m.requestId)pendingScreenAck.current=null;if(m.type==='ui-batch')for(const event of m.events||[])uiAction(event);if(m.type==='ui')uiAction(m);if(m.context){adviserContext.current=m.context.constraints||{};if(m.context.seenProductIds)seenProducts.current=m.context.seenProductIds;}if(m.type==='brief')setBrief(previous=>({...previous,...m.brief}));if(m.type==='ready'){setVoiceState('listening');if(firstText)deliverTvTurn(v,firstText);}if(m.type==='input'){abort.current?.abort();turn.current.input=m.fullText??(turn.current.input+(m.text||''));setLiveInput(turn.current.input);}if(m.type==='output'){turn.current.output=m.fullText??(turn.current.output+(m.text||''));setLiveOutput(turn.current.output);}if(m.type==='done'){const t=turn.current;setMessages(h=>[...h,...(t.input?[{role:'user',text:t.input}]:[]),...(t.output?[{role:'model',text:t.output}]:[])]);turn.current={input:'',output:''};setLiveInput('');setLiveOutput('');setVoiceState(v.playing?'speaking':'listening');if(!v.playing)setFocusId(null);}if(m.type==='notice')setNotice(m.message);if(m.type==='products'&&Array.isArray(m.products)){setNotice('');setRecs(m.products);if(m.keepProductOpen)setView('recommended');else uiAction({action:'picks'});setCategory('All lighting');setQuery('');setBudget('');setFinish('');for(const action of m.ui||[])uiAction(action);}if(m.type==='interrupted'){setVoiceState('listening');}if(m.type==='error'){setNotice(m.message);if(m.recoverable)setVoiceState('listening');else{v.stop();voice.current=null;setVoiceState('off');}}if(m.type==='closed'){if(m.message)setNotice(m.message);if(m.reason==='idle')lastTouch.current=Date.now()-90000;voice.current=null;setVoiceState('off');}},messages,{products:recs,seenProductIds:seenProducts.current,saved,savedOptions,fit,catalogueImages:Object.fromEntries((catalogueRef.current?.products||[]).map(p=>[p.id,{variantImages:p.variantImages,firstVariantId:p.variants[0]?.id}])),resumeGreeting:!TOUCH,screen:view==='saved'?'shortlist':view==='recommended'?'picks':browse?'browse':'home',category,brief,constraints:adviserContext.current});voice.current=v;v.muted=muted;try{await v.start({phoneContext:TV?tvAudio.current:null})}catch(e){if(voiceEpoch!==epoch.current||voice.current!==v){v.stop();return;}v.stop();voice.current=null;setVoiceState('off');setNotice(TV?'The lighting adviser could not connect. Try speaking again.':e.name==='NotAllowedError'?'Microphone permission is required. Please ask a member of staff to enable voice.':'The microphone could not start. Please ask a member of staff for help.');}}
+async function startVoice(firstTurn){setNotice('');setVoiceState('connecting');const voiceEpoch=epoch.current;const v=new KoreVoice(m=>{if(voiceEpoch!==epoch.current||voice.current!==v)return;if(m.type==='state'){setVoiceState(m.state);if(m.state==='listening'||m.state==='off')setFocusId(null);}if(m.type==='highlight')setFocusId(m.productId?selectionKey(m.productId,m.variantId):null);if(m.requestId)pendingScreenAck.current=m.requestId;if(m.type==='screen-request')requestAnimationFrame(()=>requestAnimationFrame(()=>reportScreenRef.current?.()));if(m.type==='screen-confirmed'&&pendingScreenAck.current===m.requestId)pendingScreenAck.current=null;if(m.type==='ui-batch')for(const event of m.events||[])uiAction(event);if(m.type==='ui')uiAction(m);if(m.context){adviserContext.current=m.context.constraints||{};if(m.context.seenProductIds)seenProducts.current=m.context.seenProductIds;}if(m.type==='brief')setBrief(previous=>({...previous,...m.brief}));if(m.type==='ready'){setVoiceState('listening');if(firstTurn){const request=firstTurn;firstTurn=null;deliverTvTurn(v,request);}}if(m.type==='input'){abort.current?.abort();turn.current.input=m.fullText??(turn.current.input+(m.text||''));setLiveInput(turn.current.input);}if(m.type==='output'){turn.current.output=m.fullText??(turn.current.output+(m.text||''));setLiveOutput(turn.current.output);}if(m.type==='done'){const t=turn.current;if(TV&&t.rid&&t.output)window.LimiLuxTV.reply(t.rid,plain(t.output));setMessages(h=>[...h,...(t.input?[{role:'user',text:t.input}]:[]),...(t.output?[{role:'model',text:t.output}]:[])]);turn.current={input:'',output:''};setLiveInput('');setLiveOutput('');setVoiceState(v.playing?'speaking':'listening');if(!v.playing)setFocusId(null);}if(m.type==='notice')setNotice(m.message);if(m.type==='products'&&Array.isArray(m.products)){setNotice('');setRecs(m.products);if(m.keepProductOpen)setView('recommended');else uiAction({action:'picks'});setCategory('All lighting');setQuery('');setBudget('');setFinish('');for(const action of m.ui||[])uiAction(action);}if(m.type==='interrupted'){setVoiceState('listening');}if(m.type==='error'){setNotice(m.message);if(m.recoverable)setVoiceState('listening');else{v.stop();voice.current=null;setVoiceState('off');}}if(m.type==='closed'){if(m.message)setNotice(m.message);if(m.reason==='idle')lastTouch.current=Date.now()-90000;voice.current=null;setVoiceState('off');}},messages,{products:recs,seenProductIds:seenProducts.current,saved,savedOptions,fit,catalogueImages:Object.fromEntries((catalogueRef.current?.products||[]).map(p=>[p.id,{variantImages:p.variantImages,firstVariantId:p.variants[0]?.id}])),resumeGreeting:!TOUCH,screen:view==='saved'?'shortlist':view==='recommended'?'picks':browse?'browse':'home',category,brief,constraints:adviserContext.current});voice.current=v;v.muted=muted;try{await v.start({phoneContext:TV?tvAudio.current:null})}catch(e){if(voiceEpoch!==epoch.current||voice.current!==v){v.stop();return;}v.stop();voice.current=null;setVoiceState('off');setNotice(TV?'The lighting adviser could not connect. Try speaking again.':e.name==='NotAllowedError'?'Microphone permission is required. Please ask a member of staff to enable voice.':'The microphone could not start. Please ask a member of staff for help.');}}
 function reset(){setSearchOpen(false);setPage(0);setSort('featured');seenProducts.current=[];adviserContext.current={};setBrowse(false);setAwake(false);setFit(null);setTyping(false);setFocusId(null);setClosing('');epoch.current++;abort.current?.abort();voice.current?.stop();voice.current=null;setVoiceState('off');setMessages([]);setRecs([]);setBrief({});setSaved([]);setSavedOptions({});setQuery('');setCategory('All lighting');setBudget('');setFinish('');setRoom('');setView('catalogue');setPhoto(null);setNotice('');setBusy(false);setInput('');setLiveInput('');setLiveOutput('');turn.current={input:'',output:''};setResetOpen(false);}
 async function selectPhoto(file){if(!file)return;if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>7e6){setNotice('Choose a JPEG, PNG or WebP under 7 MB.');setPhoto(null);return;}const reader=new FileReader();reader.onload=()=>setPhoto({preview:reader.result,data:reader.result.split(',')[1],mimeType:file.type});reader.readAsDataURL(file);}
 const heroMode=!TV&&!fit&&!browse&&view==='catalogue'&&!query&&category==='All lighting'&&!budget&&!finish;const attract=!TV&&heroMode&&!awake&&!messages.length&&voiceState==='off'&&!busy&&!typing&&!photoOpen;
